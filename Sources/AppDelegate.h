@@ -61,7 +61,14 @@
   NSMutableDictionary *messagesByChatId_;
   NSMutableDictionary *messageCellCache_;
   long long selectedChatId_;
-  int historyRetries_;
+  unsigned int historyRequest_;
+  long long historyCursor_;
+  BOOL historyLoading_;
+  BOOL historyEnded_;
+  BOOL restoringChatSelection_;
+  NSView *historyBar_;
+  NSTextField *historyTitle_;
+  NSButton *olderButton_;
   TelegramBridge *bridge_;
   BOOL authRequestInFlight_;
   BOOL authProxyConfigurationInFlight_;

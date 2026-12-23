@@ -96,3 +96,9 @@
 "View" = "View";
 "Window" = "Window";
 "Zoom" = "Zoom";
+"Select a chat" = "Select a chat";
+"Loading..." = "Loading...";
+"Load earlier" = "Load earlier";
+"Write a message" = "Write a message";
+"%lu messages loaded" = "%lu messages loaded";
+"Could not load history. Try again." = "Could not load history. Try again.";

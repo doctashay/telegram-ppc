@@ -114,7 +114,36 @@
     [chatIds_ addObject:cid];
   }
   [chatIds_ sortUsingFunction:CompareChatIds context:chatsById_];
+  restoringChatSelection_ = YES;
   [chatTable_ reloadData];
+  NSUInteger row = [chatIds_ indexOfObject:[NSNumber numberWithLongLong:selectedChatId_]];
+  if (row == NSNotFound) [chatTable_ deselectAll:nil];
+  else [chatTable_ selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+  restoringChatSelection_ = NO;
+}
+
+- (void)updateHistoryBar {
+  NSNumber *cid = [NSNumber numberWithLongLong:selectedChatId_];
+  NSString *title = StringOrEmpty([[chatsById_ objectForKey:cid] objectForKey:@"title"]);
+  [historyTitle_ setStringValue:[title length] ? title : NSLocalizedString(@"Select a chat", nil)];
+  [olderButton_ setHidden:!selectedChatId_ || historyEnded_];
+  [olderButton_ setEnabled:!historyLoading_];
+  [olderButton_ setTitle:historyLoading_ ? NSLocalizedString(@"Loading...", nil) : NSLocalizedString(@"Load earlier", nil)];
+}
+
+- (void)requestHistoryFrom:(long long)cursor {
+  if (!selectedChatId_) return;
+  historyLoading_ = YES;
+  historyCursor_ = cursor;
+  [self updateHistoryBar];
+  [bridge_ loadChatHistory:selectedChatId_ fromMessageId:cursor request:++historyRequest_];
+}
+
+- (IBAction)loadOlderMessages:(id)sender {
+  (void)sender;
+  if (!selectedChatId_ || historyLoading_ || historyEnded_) return;
+  NSArray *messages = [messagesByChatId_ objectForKey:[NSNumber numberWithLongLong:selectedChatId_]];
+  [self requestHistoryFrom:[messages count] ? LongLongValue([[messages objectAtIndex:0] objectForKey:@"id"]) : 0];
 }
 
 - (void)refreshMessages {
@@ -264,6 +293,14 @@
   const json &obj = *objPtr;
 
   if ([self handleAuthProxyResponseJSON:objPtr]) return YES;
+  if ([type isEqualToString:@"error"] && obj.contains("@extra") && obj["@extra"].contains("history_request")) {
+    if (obj["@extra"]["history_request"] == historyRequest_) {
+      historyLoading_ = NO;
+      [self updateHistoryBar];
+      [self setStatusText:NSLocalizedString(@"Could not load history. Try again.", nil)];
+    }
+    return YES;
+  }
 
   if ([type isEqualToString:@"updateAuthorizationState"]) {
     NSString *st = @"";
@@ -622,28 +659,45 @@
     return YES;
   }
   if ([type isEqualToString:@"updateMessageEdited"]) {
-    if (selectedChatId_) {
-      [bridge_ loadChatHistory:selectedChatId_]; // Refresh to get updated content
-    }
+    if (!historyLoading_ && selectedChatId_ && JSONLongLongAt(obj, "chat_id") == selectedChatId_) [self requestHistoryFrom:0];
     return YES;
   }
   if ([type isEqualToString:@"chats"]) { [bridge_ loadChats]; return YES; }
   if ([type isEqualToString:@"messages"]) {
-    long long responseChatId = selectedChatId_;
-    if (obj.contains("@extra") && obj["@extra"].is_object() && obj["@extra"].contains("chat_id")) {
-      responseChatId = JSONLongLong(obj["@extra"]["chat_id"]);
+    if (!obj.contains("@extra") || !obj["@extra"].contains("history_request")) return NO;
+    const json &tag = obj["@extra"];
+    if (tag["history_request"] != historyRequest_ || JSONLongLongAt(tag, "chat_id") != selectedChatId_) return YES;
+    NSNumber *cid = [NSNumber numberWithLongLong:selectedChatId_];
+    NSArray *msgs = obj.contains("messages") && obj["messages"].is_array()
+      ? (NSArray *)NSObjectFromJSON(obj["messages"]) : [NSArray array];
+    NSArray *previous = [messagesByChatId_ objectForKey:cid];
+    NSClipView *clip = [messageScrollView_ contentView];
+    NSPoint origin = [clip bounds].origin;
+    NSInteger row = [messageTable_ rowAtPoint:NSMakePoint(1, origin.y + 1)];
+    long long anchor = 0;
+    CGFloat inset = 0;
+    if (historyCursor_ && [previous count] >= 30 && row >= 0 && (NSUInteger)row < [previous count]) {
+      anchor = LongLongValue([[previous objectAtIndex:row] objectForKey:@"id"]);
+      inset = origin.y - NSMinY([messageTable_ rectOfRow:row]);
     }
-    NSNumber *cid = [NSNumber numberWithLongLong:responseChatId];
-    NSArray *msgs = nil;
-    if (obj.contains("messages")) msgs = (NSArray *)NSObjectFromJSON(obj["messages"]);
-    [self replaceMessages:(msgs ? msgs : [NSArray array]) chatId:cid];
-    if (obj.contains("users")) { [self cacheUsersFromArray:(NSArray *)NSObjectFromJSON(obj["users"])]; }
-    if (responseChatId == selectedChatId_) {
-      [self refreshMessages];
-      NSDictionary *sc = [chatsById_ objectForKey:cid];
-      [self setStatusText:StringOrEmpty([sc objectForKey:@"title"])];
-      if (historyRetries_ > 0) { historyRetries_--; [bridge_ loadChatHistory:selectedChatId_]; }
+    [self replaceMessages:msgs chatId:cid];
+    NSArray *merged = [messagesByChatId_ objectForKey:cid];
+    long long oldest = [merged count] ? LongLongValue([[merged objectAtIndex:0] objectForKey:@"id"]) : 0;
+    historyLoading_ = NO;
+    historyEnded_ = ![msgs count] || !oldest || (historyCursor_ && oldest >= historyCursor_);
+    [self refreshMessages];
+    if (anchor) {
+      NSInteger restored = [self rowForMessageId:anchor];
+      if (restored >= 0) {
+        origin.y = NSMinY([messageTable_ rectOfRow:restored]) + inset;
+        [clip scrollToPoint:[clip constrainScrollPoint:origin]];
+        [messageScrollView_ reflectScrolledClipView:clip];
+      }
     }
+    [self updateHistoryBar];
+    [self setStatusText:[NSString stringWithFormat:NSLocalizedString(@"%lu messages loaded", nil), (unsigned long)[merged count]]];
+    // TDLib may initially return only the cached last message.
+    if (!historyEnded_ && [merged count] < 30) [self requestHistoryFrom:oldest];
     return YES;
   }
 

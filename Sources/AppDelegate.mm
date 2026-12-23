@@ -300,7 +300,11 @@
   if (callEndBtn_) [callEndBtn_ setFrame:NSMakeRect(b.size.width - 90, 4, 80, 23)];
 
   CGFloat messageY = barH + replyH;
-  CGFloat messageH = b.size.height - messageY - callH;
+  CGFloat headerH = 38.0;
+  [historyBar_ setFrame:NSMakeRect(0, b.size.height - callH - headerH, b.size.width, headerH)];
+  [historyTitle_ setFrame:NSMakeRect(12, 9, b.size.width - 158, 21)];
+  [olderButton_ setFrame:NSMakeRect(b.size.width - 138, 6, 130, 26)];
+  CGFloat messageH = b.size.height - messageY - callH - headerH;
   if (messageH < 80.0) messageH = 80.0;
   if (messageScrollView_) [messageScrollView_ setFrame:NSMakeRect(0, messageY, b.size.width, messageH)];
   if (messageTable_) {
@@ -341,6 +345,7 @@
   mainWindow_ = [[NSWindow alloc] initWithContentRect:frame styleMask:(NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask | NSResizableWindowMask) backing:NSBackingStoreBuffered defer:NO];
   [mainWindow_ setReleasedWhenClosed:NO];
   [mainWindow_ setTitle:@"Sailplane"];
+  [mainWindow_ setContentMinSize:NSMakeSize(760, 420)];
   [mainWindow_ setDelegate:self];
 
   NSToolbar *toolbar = [[[NSToolbar alloc] initWithIdentifier:@"SailplaneToolbarPolished2"] autorelease];
@@ -385,10 +390,11 @@
   [cc setDataCell:[[[ChatCell alloc] init] autorelease]];
   [chatTable_ addTableColumn:cc];
   [chatTable_ setDelegate:self]; [chatTable_ setDataSource:self];
-  [chatTable_ setRowHeight:44];
+  [chatTable_ setRowHeight:52];
+  [chatTable_ setIntercellSpacing:NSMakeSize(0, 0)];
   [chatTable_ setUsesAlternatingRowBackgroundColors:NO];
   [chatTable_ setGridStyleMask:NSTableViewGridNone];
-  [chatTable_ setBackgroundColor:[NSColor colorWithCalibratedRed:0.83 green:0.88 blue:0.94 alpha:1.0]];
+  [chatTable_ setBackgroundColor:[NSColor colorWithCalibratedRed:0.96 green:0.97 blue:0.98 alpha:1.0]];
   [chatTable_ setHeaderView:nil];
   [chatScrollView_ setDocumentView:chatTable_];
   [sourceView addSubview:chatScrollView_];
@@ -419,6 +425,23 @@
   [callEndBtn_ setHidden:YES];
   [callBar_ addSubview:callEndBtn_];
 
+  historyBar_ = [[[FrameBarView alloc] initWithFrame:NSZeroRect] autorelease];
+  [conversationView_ addSubview:historyBar_];
+  historyTitle_ = [[[NSTextField alloc] initWithFrame:NSZeroRect] autorelease];
+  [historyTitle_ setBezeled:NO];
+  [historyTitle_ setEditable:NO];
+  [historyTitle_ setDrawsBackground:NO];
+  [historyTitle_ setFont:[NSFont boldSystemFontOfSize:14]];
+  [[historyTitle_ cell] setLineBreakMode:NSLineBreakByTruncatingTail];
+  [historyBar_ addSubview:historyTitle_];
+  olderButton_ = [[[NSButton alloc] initWithFrame:NSZeroRect] autorelease];
+  [olderButton_ setBezelStyle:NSRoundedBezelStyle];
+  [olderButton_ setFont:[NSFont systemFontOfSize:12]];
+  [olderButton_ setTarget:self];
+  [olderButton_ setAction:@selector(loadOlderMessages:)];
+  [historyBar_ addSubview:olderButton_];
+  [self updateHistoryBar];
+
   messageScrollView_ = [[[NSScrollView alloc] initWithFrame:NSMakeRect(0, 44, w - 284, h - 44)] autorelease];
   [messageScrollView_ setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
   [messageScrollView_ setHasVerticalScroller:YES];
@@ -433,7 +456,11 @@
   [messageTable_ setTarget:self]; [messageTable_ setAction:@selector(messageTableClicked:)];
   [messageTable_ setHeaderView:nil];
   [messageTable_ setGridStyleMask:NSTableViewGridNone];
-  [messageTable_ setBackgroundColor:[NSColor colorWithCalibratedWhite:0.98 alpha:1.0]];
+  NSColor *paper = [NSColor colorWithCalibratedRed:0.91 green:0.94 blue:0.96 alpha:1.0];
+  [messageScrollView_ setBackgroundColor:paper];
+  [messageTable_ setBackgroundColor:paper];
+  [messageTable_ setIntercellSpacing:NSMakeSize(0, 0)];
+  [messageTable_ setAllowsEmptySelection:YES];
   [[messageScrollView_ contentView] setPostsBoundsChangedNotifications:YES];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(messageScrollViewBoundsChanged:) name:NSViewBoundsDidChangeNotification object:[messageScrollView_ contentView]];
   [messageScrollView_ setDocumentView:messageTable_];
@@ -472,7 +499,8 @@
   composeField_ = [[[NSTextField alloc] initWithFrame:NSMakeRect(98, 10, w - 474, 22)] autorelease];
   [composeField_ setBezeled:YES];
   [composeField_ setBezelStyle:NSTextFieldRoundedBezel];
-  [composeField_ setFont:[NSFont systemFontOfSize:12]];
+  [composeField_ setFont:[NSFont systemFontOfSize:13]];
+  [[composeField_ cell] setPlaceholderString:NSLocalizedString(@"Write a message", nil)];
   [composeBar_ addSubview:composeField_];
 
   sendButton_ = [[[NSButton alloc] initWithFrame:NSMakeRect(w - 366, 10, 72, 23)] autorelease];
@@ -569,6 +597,7 @@
   (void)sender;
   [bridge_ loadChats];
   [self refreshChats];
+  if (selectedChatId_ && !historyLoading_) [self requestHistoryFrom:0];
   [self setStatusText:@"Refreshing chats..."];
 }
 
@@ -623,6 +652,7 @@
   [chatIds_ removeAllObjects]; [chatsById_ removeAllObjects]; [messagesByChatId_ removeAllObjects];
   [messageCellCache_ removeAllObjects];
   [usersById_ removeAllObjects]; [filePaths_ removeAllObjects]; [pendingDownloads_ removeAllObjects];
+  ++historyRequest_; historyLoading_ = NO; historyEnded_ = NO;
   selectedChatId_ = 0; meUserId_ = 0; expectingGetMe_ = NO;
   chatRefreshScheduled_ = NO; messageRefreshScheduled_ = NO;
   pendingMessageHeightInvalidation_ = YES; lastMessageTableWidth_ = 0.0;
@@ -633,6 +663,7 @@
 
 - (void)hideMainWindowAfterLogout {
   if (mainWindow_) { [mainWindow_ orderOut:nil]; [mainWindow_ release]; mainWindow_ = nil; }
+  historyTitle_ = nil; historyBar_ = nil; olderButton_ = nil;
   statusLabel_ = nil; statusBar_ = nil; mainSplitView_ = nil; conversationView_ = nil; chatScrollView_ = nil; messageScrollView_ = nil; composeBar_ = nil;
   chatTable_ = nil; messageTable_ = nil; composeField_ = nil; sendButton_ = nil; attachButton_ = nil; profileButton_ = nil; searchField_ = nil;
   replyBarLabel_ = nil; cancelReplyBtn_ = nil; replyBarContainer_ = nil;

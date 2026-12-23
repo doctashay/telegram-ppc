@@ -218,10 +218,10 @@ static NSString *SailplaneTDLibApplicationVersion() {
 
 - (void)loadChats { json p = {{"@type", "loadChats"}, {"chat_list", {{"@type", "chatListMain"}}}, {"limit", 200}}; [self sendJSON:p]; }
 - (void)openChat:(long long)cid { json p = {{"@type", "openChat"}, {"chat_id", cid}}; [self sendJSON:p]; }
-- (void)loadChatHistory:(long long)cid { [self loadChatHistory:cid fromMessageId:0]; }
-- (void)loadChatHistory:(long long)cid fromMessageId:(long long)fromMessageId {
-  int offset = fromMessageId ? 0 : 0;
-  json p = {{"@type", "getChatHistory"}, {"chat_id", cid}, {"from_message_id", fromMessageId}, {"offset", offset}, {"limit", 100}, {"only_local", false}, {"@extra", {{"chat_id", cid}, {"from_message_id", fromMessageId}}}};
+- (void)loadChatHistory:(long long)cid fromMessageId:(long long)fromMessageId request:(unsigned int)request {
+  json p = {{"@type", "getChatHistory"}, {"chat_id", cid}, {"from_message_id", fromMessageId},
+            {"offset", 0}, {"limit", 40}, {"only_local", false},
+            {"@extra", {{"chat_id", cid}, {"history_request", request}}}};
   [self sendJSON:p];
 }
 - (void)sendMessage:(NSString *)txt chatId:(long long)cid replyTo:(long long)replyToId {

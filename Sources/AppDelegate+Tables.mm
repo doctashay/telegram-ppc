@@ -308,7 +308,7 @@
 }
 
 - (CGFloat)tableView:(NSTableView *)tv heightOfRow:(NSInteger)row {
-  if (tv == chatTable_) return 44.0;
+  if (tv == chatTable_) return 52.0;
   NSNumber *cid = [NSNumber numberWithLongLong:selectedChatId_];
   NSArray *ms = [messagesByChatId_ objectForKey:cid];
   if (row < 0 || (NSUInteger)row >= [ms count]) return 44.0;
@@ -321,7 +321,7 @@
 }
 
 - (void)tableViewSelectionDidChange:(NSNotification *)note {
-  if ([note object] != chatTable_) return;
+  if (restoringChatSelection_ || [note object] != chatTable_) return;
   NSInteger row = [chatTable_ selectedRow];
   if (row < 0 || row >= (NSInteger)[chatIds_ count]) return;
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(openSelectedChatDeferred) object:nil];
@@ -334,16 +334,17 @@
   if (row < 0 || row >= (NSInteger)[chatIds_ count]) return;
   if (inlineVideoContainer_) [self stopInlineVideoPlayer];
   NSNumber *cid = [chatIds_ objectAtIndex:(NSUInteger)row];
-  selectedChatId_ = [cid longLongValue]; historyRetries_ = 0;
+  if (selectedChatId_ == [cid longLongValue]) return;
+  selectedChatId_ = [cid longLongValue];
+  historyEnded_ = NO;
+  [messageTable_ deselectAll:nil];
   [messageCellCache_ removeAllObjects];
   pendingMessageHeightInvalidation_ = YES;
   NSDictionary *c = [chatsById_ objectForKey:cid];
   [self setStatusText:[NSString stringWithFormat:@"Loading %@", StringOrEmpty([c objectForKey:@"title"])]];
   [bridge_ openChat:selectedChatId_];
-  // A chat list's last_message can be stale while TDLib is synchronizing. Zero
-  // explicitly requests the newest server-side history instead of anchoring the
-  // result behind that stale message.
-  [bridge_ loadChatHistory:selectedChatId_ fromMessageId:0];
+  [self refreshMessages];
+  [self requestHistoryFrom:0];
   // Immediately clear unread badge for selected chat
   NSMutableDictionary *selChat = [chatsById_ objectForKey:cid];
   [selChat setObject:[NSNumber numberWithInt:0] forKey:@"unread_count"];

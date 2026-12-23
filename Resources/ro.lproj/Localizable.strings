@@ -96,3 +96,9 @@
 "View" = "Vizualizare";
 "Window" = "Fereastră";
 "Zoom" = "Mărește";
+"Select a chat" = "Selectează o conversație";
+"Loading..." = "Se încarcă...";
+"Load earlier" = "Mai vechi";
+"Write a message" = "Scrie un mesaj";
+"%lu messages loaded" = "%lu mesaje încărcate";
+"Could not load history. Try again." = "Istoricul nu s-a încărcat. Încearcă din nou.";

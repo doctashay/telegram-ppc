@@ -25,8 +25,7 @@
 - (void)submitAuthInput:(NSString *)input;
 - (void)updateAuthorizationState:(NSString *)state;
 - (void)loadChats;
-- (void)loadChatHistory:(long long)chatId;
-- (void)loadChatHistory:(long long)chatId fromMessageId:(long long)fromMessageId;
+- (void)loadChatHistory:(long long)chatId fromMessageId:(long long)fromMessageId request:(unsigned int)request;
 - (void)openChat:(long long)chatId;
 - (void)editMessageText:(long long)chatId messageId:(long long)messageId text:(NSString *)text;
 - (void)deleteMessages:(long long)chatId messageIds:(NSArray *)messageIds;

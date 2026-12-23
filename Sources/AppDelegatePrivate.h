@@ -8,6 +8,9 @@
 - (void)handleTDLibObjectJSON:(const json *)obj;
 - (void)refreshChats;
 - (void)refreshMessages;
+- (void)requestHistoryFrom:(long long)cursor;
+- (IBAction)loadOlderMessages:(id)sender;
+- (void)updateHistoryBar;
 - (void)scheduleChatRefresh;
 - (void)scheduleMessageRefresh;
 - (void)performScheduledChatRefresh;

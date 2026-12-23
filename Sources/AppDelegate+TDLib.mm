@@ -270,7 +270,7 @@
   NSString *path = StringOrEmpty([local objectForKey:@"path"]);
   long long fid = LongLongValue([fd objectForKey:@"id"]);
   BOOL complete = [[local objectForKey:@"is_downloading_completed"] boolValue];
-  if ([localPath length] > 0 && fid != 0 && complete) {
+  if ([path length] > 0 && fid != 0 && complete) {
     NSNumber *fidk = [NSNumber numberWithLongLong:fid];
     [filePaths_ setObject:path forKey:fidk];
     [pendingDownloads_ removeObject:fidk];
@@ -280,7 +280,7 @@
       if (row >= 0 && (NSUInteger)row < [messages count]) {
         NSDictionary *message = [messages objectAtIndex:(NSUInteger)row];
         if (VideoFileId([message objectForKey:@"content"]) == fid)
-          [self presentVideoAtPath:localPath row:row message:message];
+          [self presentVideoAtPath:path row:row message:message];
       }
     }
     if (fid == profilePhotoFileId_) {

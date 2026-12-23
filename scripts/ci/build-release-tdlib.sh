@@ -59,7 +59,7 @@ if [ ! -f "$td_source/.generated" ]; then
 fi
 if [ "$arch" = ppc ]; then
   grep -Fq 'storer.store_int(telegram_api::updatesTooLong::ID)' "$td_source/td/telegram/net/Session.cpp"
-  /usr/bin/g++ -std=c++17 -D__BIG_ENDIAN__ -I"$td_source/tdutils" -I"$root/build/td-native/tdutils" \
+  PATH=/usr/bin:/bin /usr/bin/g++ -B/usr/bin/ -std=c++17 -D__BIG_ENDIAN__ -I"$td_source/tdutils" -I"$root/build/td-native/tdutils" \
     "$repo_root/tests/tdlib-refresh.cpp" -o "$root/build/test-refresh"
   "$root/build/test-refresh"
 fi

@@ -13,7 +13,7 @@ mkdir -p "$tiger_root"
 tiger_root=$(cd "$tiger_root" && pwd)
 upper=$(printf '%s' "$arch" | tr '[:lower:]' '[:upper:]')
 prefix="TELEGRAM_PPC_$upper"
-signature=$(cat "$repo_root/scripts/ci/bootstrap-tiger.sh" \
+signature=$(cat "$repo_root/scripts/ci/build-release-tdlib.sh" "$repo_root/scripts/ci/bootstrap-tiger.sh" \
   "$repo_root/scripts/ci/fetch-tiger-sources.py" "$repo_root/scripts/ci/patches/"*.diff \
   "$repo_root/scripts/build-ffmpeg-static.sh" | sha256sum | cut -d' ' -f1)
 if [ -f "$tiger_root/build-id" ] && [ "$(cat "$tiger_root/build-id")" != "$signature" ]; then
@@ -163,40 +163,7 @@ if [ ! -f "$tiger_root/deps/ffmpeg/lib/libavcodec.a" ]; then
   ) > "$tiger_root/build/ffmpeg.log" 2>&1
 fi
 
-td_source="$tiger_root/src/td-a8f21f5230172634becc1739050ef23ecd6ea291"
-if [ ! -f "$td_source/.patched" ]; then
-  if [ "$arch" = ppc ]; then
-    patch -d "$td_source" -p0 < "$repo_root/scripts/ci/patches/tdlib-ppc-bigendian.diff"
-  fi
-  patch -d "$td_source" -p0 < "$repo_root/scripts/ci/patches/tdlib-legacy-darwin-clocks.diff"
-  touch "$td_source/.patched"
-fi
-if [ ! -f "$td_source/.generated" ]; then
-  echo 'Generating TDLib sources'
-  native_env=(env CC=/usr/bin/gcc CXX=/usr/bin/g++ CFLAGS= CXXFLAGS= LDFLAGS= PATH=/usr/bin:/bin)
-  {
-    "${native_env[@]}" cmake -S "$td_source" -B "$tiger_root/build/td-native" -DTD_GENERATE_SOURCE_FILES=ON -DCMAKE_BUILD_TYPE=Release
-    "${native_env[@]}" cmake --build "$tiger_root/build/td-native" --target prepare_cross_compiling -- -j"$jobs"
-  } > "$tiger_root/build/td-native.log" 2>&1
-  touch "$td_source/.generated"
-fi
-echo "Building Tiger $arch TDLib"
-link_flags="$LDFLAGS -B$tiger_root/deps/runtime/lib/ -static-libstdc++ -static-libgcc"
-cmake -S "$td_source" -B "$tiger_root/build/td" -DCMAKE_SYSTEM_NAME=Darwin \
-  -DCMAKE_C_COMPILER="$CC" -DCMAKE_CXX_COMPILER="$CXX" \
-  -DCMAKE_OSX_SYSROOT="$DARWIN_LEGACY_SDK_ROOT" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.4 \
-  -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS" \
-  -DCMAKE_SHARED_LINKER_FLAGS="$link_flags" -DCMAKE_EXE_LINKER_FLAGS="$link_flags" \
-  -DZLIB_LIBRARY="$tiger_root/deps/zlib/lib/libz.a" -DZLIB_INCLUDE_DIR="$tiger_root/deps/zlib/include" \
-  -DOPENSSL_SSL_LIBRARY="$tiger_root/deps/openssl/lib/libssl.a" \
-  -DOPENSSL_CRYPTO_LIBRARY="$tiger_root/deps/openssl/lib/libcrypto.a" \
-  -DOPENSSL_INCLUDE_DIR="$tiger_root/deps/openssl/include" -DOPENSSL_USE_STATIC_LIBS=TRUE \
-  -DATOMICS_FOUND=TRUE -DATOMICS_LIBRARIES="$DARWIN_LEGACY_CROSS_DEPS_ROOT/libatomic-$arch/lib/libatomic.a" \
-  -DTD_ENABLE_LTO=OFF -DTD_ENABLE_JNI=OFF -DTD_ENABLE_DOTNET=OFF > "$tiger_root/build/td-configure.log" 2>&1
-cmake --build "$tiger_root/build/td" --target tdjson -- -j"$jobs" > "$tiger_root/build/td.log" 2>&1
-mkdir -p "$tiger_root/deps/tdlib/lib"
-cp -L "$tiger_root/build/td/libtdjson.dylib" "$tiger_root/deps/tdlib/lib/libtdjson.dylib"
+bash "$repo_root/scripts/ci/build-release-tdlib.sh" "$arch" "$tiger_root"
 write_environment
 touch "$tiger_root/complete"
 echo "Tiger $arch dependencies ready: $tiger_root/environment.sh"

@@ -45,6 +45,7 @@ jobs:
           bash -n scripts/ci/bootstrap-osxcross.sh
           bash -n scripts/ci/bootstrap-tdlib.sh
           bash -n scripts/ci/bootstrap-tiger.sh
+          bash -n scripts/ci/build-release-tdlib.sh
           bash -n scripts/ci/verify-tiger-imports.sh
           bash -n scripts/ci/bootstrap-zlib.sh
           bash -n scripts/ci/check-repo.sh
@@ -142,7 +143,7 @@ jobs:
             build/tiger-${{ matrix.arch }}/src/MacOSX10.4u.sdk
             build/tiger-${{ matrix.arch }}/build-id
             build/tiger-${{ matrix.arch }}/complete
-          key: tiger-static-curl-20260622-${{ matrix.arch }}-${{ hashFiles('scripts/ci/bootstrap-tiger.sh', 'scripts/ci/fetch-tiger-sources.py', 'scripts/ci/patches/*.diff', 'scripts/build-ffmpeg-static.sh') }}
+          key: tiger-static-curl-20260622-${{ matrix.arch }}-${{ hashFiles('scripts/ci/build-release-tdlib.sh', 'scripts/ci/bootstrap-tiger.sh', 'scripts/ci/fetch-tiger-sources.py', 'scripts/ci/patches/*.diff', 'scripts/build-ffmpeg-static.sh') }}
 
       - name: Log in to GitHub Container Registry
         env:
@@ -179,6 +180,16 @@ jobs:
                 fi
                 bash scripts/ci/bootstrap-tiger.sh "${{ matrix.arch }}" "$tiger_root"
                 . "$tiger_root/environment.sh"
+              else
+                arch="${{ matrix.arch }}"
+                root="/work/build/td-$arch"
+                apt-get update
+                apt-get install -y --no-install-recommends patch gperf
+                bash scripts/ci/build-release-tdlib.sh "$arch" "$root" || {
+                  tail -n 60 "$root/build/"*.log
+                  exit 1
+                }
+                export "TELEGRAM_PPC_${arch^^}_TDLIB_LIBRARY=$root/deps/tdlib/lib/libtdjson.dylib"
               fi
               scripts/ci/write-build-config.sh local-build-config.ci.sh
               scripts/build-universal.sh --config local-build-config.ci.sh --clean --arch "${{ matrix.arch }}" --skip-assemble
@@ -241,7 +252,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Log in to GitHub Container Registry
         env:
@@ -313,11 +324,23 @@ jobs:
       - universal-assemble
 
     steps:
+      - uses: actions/checkout@v7
+
       - name: Download universal app staging
         uses: actions/download-artifact@v8
         with:
           name: ci-universal-app-staging
           path: universal-staging
+
+      - name: Test bundled TDLib before packaging
+        run: |
+          brew install nlohmann-json
+          mkdir -p startup-test
+          tar -xzf universal-staging/Sailplane-universal-app.tgz -C startup-test
+          contents=startup-test/Sailplane.app/Contents
+          c++ -std=c++17 -I. -I"$(brew --prefix nlohmann-json)/include" \
+            tests/tdlib-startup.cpp -o "$contents/MacOS/check"
+          "$contents/MacOS/check" "$contents/Frameworks/libtdjson.dylib" --modern
 
       - name: Create and verify universal DMG
         run: |

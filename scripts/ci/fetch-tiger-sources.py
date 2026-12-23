@@ -25,9 +25,9 @@ SOURCES = (
      "4a093979a3c2d02de2fbc00549a32771007f2e78032c6faa5ecd2f7a9e152025"),
     ("ffmpeg-8.0", ".tar.xz", "https://ffmpeg.org/releases/ffmpeg-8.0.tar.xz",
      "b2751fccb6cc4c77708113cd78b561059b6fa904b24162fa0be2d60273d27b8e"),
-    ("td-a8f21f5230172634becc1739050ef23ecd6ea291", ".tar.gz",
-     "https://codeload.github.com/tdlib/td/tar.gz/a8f21f5230172634becc1739050ef23ecd6ea291",
-     "6ce3c64a811391d6d6c6f179cfd11ea8b4c72b701185e838eb8e854bebf7495b"),
+    ("td-efc8bd090f5e26358dab9019714202c79ce5723e", ".tar.gz",
+     "https://codeload.github.com/tdlib/td/tar.gz/efc8bd090f5e26358dab9019714202c79ce5723e",
+     "2b70d356294558b608946572383cb6b0fc340bc6a46e802bc57a5ba1349780de"),
 )
 
 
@@ -36,12 +36,14 @@ def digest(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def fetch(root):
+def fetch(root, td_only=False):
     cache = root / "downloads"
     source_root = root / "src"
     cache.mkdir(parents=True, exist_ok=True)
     source_root.mkdir(parents=True, exist_ok=True)
     for name, extension, url, checksum in SOURCES:
+        if td_only and not name.startswith("td-"):
+            continue
         archive = cache / (name + extension)
         if not archive.exists() or digest(archive) != checksum:
             temporary = archive.with_suffix(archive.suffix + ".tmp")
@@ -65,4 +67,4 @@ def fetch(root):
 
 
 if __name__ == "__main__":
-    fetch(Path(sys.argv[1]).resolve())
+    fetch(Path(sys.argv[1]).resolve(), "--td-only" in sys.argv)

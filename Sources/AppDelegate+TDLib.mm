@@ -276,7 +276,11 @@
     int code = obj.contains("code") ? obj["code"].get<int>() : 0;
     NSString *msg = obj.contains("message") ? NSStringFromStdString(obj["message"].get<std::string>()) : @"Unknown";
     [self setAuthBusy:NO message:nil];
-    [self setStatusText:[NSString stringWithFormat:@"TDLib error %d: %@", code, msg]];
+    if (code == 406 && [msg isEqualToString:@"UPDATE_APP_TO_LOGIN"]) {
+      [self setAuthWindowStatus:@"Telegram requires a newer version of Sailplane. Check for updates."];
+    } else {
+      [self setStatusText:[NSString stringWithFormat:@"TDLib error %d: %@", code, msg]];
+    }
     return YES;
   }
   if ([type isEqualToString:@"ok"]) {

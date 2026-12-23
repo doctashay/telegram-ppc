@@ -321,15 +321,19 @@ static CGFloat LayoutEmojiText(NSArray *segments, NSRect bounds, NSColor *color,
             y += lineHeight;
             avail = maxX - x;
           }
-          NSUInteger cut = [source length];
-          NSString *candidate = source;
-          while (cut > 1 && [candidate sizeWithAttributes:[NSDictionary dictionaryWithObject:font forKey:NSFontAttributeName]].width > avail) {
-            cut--;
-            candidate = [source substringToIndex:cut];
+          NSUInteger cut = 1, high = [source length];
+          NSDictionary *attrs = [NSDictionary dictionaryWithObject:font forKey:NSFontAttributeName];
+          while (cut < high) {
+            NSUInteger mid = cut + (high - cut + 1) / 2;
+            if ([[source substringToIndex:mid] sizeWithAttributes:attrs].width <= avail) cut = mid;
+            else high = mid - 1;
           }
+          if (cut < [source length] && [source characterAtIndex:cut - 1] >= 0xD800 && [source characterAtIndex:cut - 1] <= 0xDBFF)
+            cut = cut > 1 ? cut - 1 : 2;
+          NSString *candidate = [source substringToIndex:cut];
           NSRange space = [candidate rangeOfString:@" " options:NSBackwardsSearch];
           NSUInteger breakIndex = NSNotFound;
-          if (space.location != NSNotFound && space.location > 0) breakIndex = space.location + 1;
+          if (cut < [source length] && space.location != NSNotFound && space.location > 0) breakIndex = space.location + 1;
           if (breakIndex != NSNotFound) {
             line = [source substringToIndex:breakIndex];
           } else {
@@ -354,7 +358,7 @@ static CGFloat LayoutEmojiText(NSArray *segments, NSRect bounds, NSColor *color,
       }
     } else {
       if (maxX - x < emojiSize) { x = bounds.origin.x; y += lineHeight; }
-      NSImage *img = TwemojiImageForSegment(seg);
+      NSImage *img = draw ? TwemojiImageForSegment(seg) : nil;
       if (img && draw) {
         NSRect er = NSMakeRect(x, y, emojiSize, emojiSize);
         [NSGraphicsContext saveGraphicsState];
@@ -371,6 +375,12 @@ static CGFloat LayoutEmojiText(NSArray *segments, NSRect bounds, NSColor *color,
     }
   }
   return y + lineHeight;
+}
+
+CGFloat EmojiLayoutHeight(NSString *text, NSFont *font, CGFloat width) {
+  NSArray *segments = EmojiSegmentsFromText(text);
+  if (![segments count] || ([segments count] == 1 && [[[segments objectAtIndex:0] objectForKey:@"type"] isEqualToString:@"text"])) return 0;
+  return LayoutEmojiText(segments, NSMakeRect(0, 0, width, 0), nil, font, NO);
 }
 
 void DrawEmojiText(NSArray *segments, NSRect bounds, NSColor *color, NSFont *font) {

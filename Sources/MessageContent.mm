@@ -1,4 +1,5 @@
 #import "MessageContent.h"
+#import "EmojiText.h"
 #import "FoundationHelpers.h"
 
 NSArray *LinkItemsFromTextAndEntities(NSString *text, NSArray *entities) {
@@ -468,7 +469,8 @@ CGFloat TextHeightForWidth(NSString *text, NSFont *font, CGFloat maxWidth, int m
       font, NSFontAttributeName,
       style, NSParagraphStyleAttributeName,
       nil];
-  CGFloat h = TextLayoutHeight(text, attrs, NSLineBreakByWordWrapping, maxWidth);
+  CGFloat h = EmojiLayoutHeight(text, font, maxWidth);
+  if (h == 0) h = TextLayoutHeight(text, attrs, NSLineBreakByWordWrapping, maxWidth);
   if (h < lh) h = lh;
   if (maxLines > 0) {
     CGFloat cap = (CGFloat)maxLines * lh + 3.0;
@@ -533,6 +535,7 @@ CGFloat TextHeightForWidthUncapped(NSString *text, NSFont *font, CGFloat maxWidt
 CGFloat MessageBubbleMaxWidthForColumnWidth(CGFloat columnWidth, BOOL isOutgoing) {
   CGFloat reserved = isOutgoing ? 24.0 : 58.0;
   CGFloat w = columnWidth - reserved;
+  if (w > 640.0) w = 640.0;
   if (w < columnWidth - 24.0 && columnWidth < 360.0) w = columnWidth - 24.0;
   if (w < 120.0) w = columnWidth - 16.0;
   if (w < 80.0) w = 80.0;

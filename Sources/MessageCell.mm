@@ -128,8 +128,8 @@ static NSMutableDictionary *MessageCellState(MessageCell *cell) {
 static void DrawBubble(NSRect r, BOOL out) {
   CGFloat rad = 8.0;
   NSBezierPath *p = RoundedBezierPath(r, rad);
-  if (out) [[NSColor colorWithCalibratedRed:0.58 green:0.72 blue:0.86 alpha:1.0] setFill];
-  else [[NSColor colorWithCalibratedWhite:0.94 alpha:1.0] setFill];
+  if (out) [[NSColor colorWithCalibratedRed:0.16 green:0.40 blue:0.64 alpha:1.0] setFill];
+  else [[NSColor whiteColor] setFill];
   [p fill];
   if (out) [[NSColor colorWithCalibratedRed:0.45 green:0.60 blue:0.75 alpha:1.0] setStroke];
   else [[NSColor colorWithCalibratedWhite:0.78 alpha:1.0] setStroke];
@@ -265,6 +265,8 @@ BOOL MessageWebPreviewRectForDict(NSDictionary *dict, NSRect cellFrame, CGFloat 
 
 - (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView {
   (void)controlView;
+  [[NSColor colorWithCalibratedRed:0.91 green:0.94 blue:0.96 alpha:1.0] setFill];
+  NSRectFill(cellFrame);
   NSDictionary *state = MessageCellState(self);
   NSString *senderName_ = StringOrEmpty([state objectForKey:@"senderName"]);
   NSString *messageText_ = StringOrEmpty([state objectForKey:@"text"]);

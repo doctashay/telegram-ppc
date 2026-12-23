@@ -68,7 +68,11 @@ static NSMutableDictionary *ChatCellState(ChatCell *cell) {
   NSString *chatInitial = StringOrEmpty([state objectForKey:@"initial"]);
   int unreadCount = [[state objectForKey:@"unread"] intValue];
   BOOL selected = [self isHighlighted];
-  CGFloat avatarSize = 32.0;
+  NSColor *background = selected ? [NSColor colorWithCalibratedRed:0.20 green:0.43 blue:0.67 alpha:1.0]
+                                 : [NSColor colorWithCalibratedRed:0.96 green:0.97 blue:0.98 alpha:1.0];
+  [background setFill];
+  NSRectFill(cellFrame);
+  CGFloat avatarSize = 36.0;
   CGFloat avX = cellFrame.origin.x + 6.0;
   CGFloat avY = cellFrame.origin.y + (cellFrame.size.height - avatarSize) / 2.0;
 
@@ -106,7 +110,7 @@ static NSMutableDictionary *ChatCellState(ChatCell *cell) {
   CGFloat textStartX = avX + avatarSize + 8.0;
   CGFloat textAreaW = cellFrame.size.width - (textStartX - cellFrame.origin.x) - 8.0;
   CGFloat x = textStartX;
-  CGFloat y = cellFrame.origin.y + 4.0;
+  CGFloat y = cellFrame.origin.y + 6.0;
 
   // Reserve space for badge
   CGFloat badgeW = 0;
@@ -118,7 +122,7 @@ static NSMutableDictionary *ChatCellState(ChatCell *cell) {
   NSString *title = chatTitle;
   if (![title length]) title = @"Deleted Account";
   BOOL unread = (unreadCount > 0);
-  NSFont *titleFont = unread ? [NSFont boldSystemFontOfSize:12] : [NSFont systemFontOfSize:12];
+  NSFont *titleFont = unread ? [NSFont boldSystemFontOfSize:13] : [NSFont systemFontOfSize:13];
   NSColor *titleColor = selected ? [NSColor whiteColor] : [NSColor blackColor];
   NSDictionary *titleAttrs = [NSDictionary dictionaryWithObjectsAndKeys:titleFont, NSFontAttributeName, titleColor, NSForegroundColorAttributeName, nil];
   NSString *drawTitle = TruncatedStringForWidth(title, titleAttrs, textW);
@@ -127,10 +131,10 @@ static NSMutableDictionary *ChatCellState(ChatCell *cell) {
   // Preview
   NSString *preview = chatPreview;
   if ([preview length]) {
-    NSColor *prevColor = selected ? [NSColor colorWithCalibratedWhite:0.85 alpha:1.0] : [NSColor colorWithCalibratedWhite:0.45 alpha:1.0];
-    NSDictionary *prevAttrs = [NSDictionary dictionaryWithObjectsAndKeys:[NSFont systemFontOfSize:10], NSFontAttributeName, prevColor, NSForegroundColorAttributeName, nil];
+    NSColor *prevColor = selected ? [NSColor whiteColor] : [NSColor colorWithCalibratedWhite:0.35 alpha:1.0];
+    NSDictionary *prevAttrs = [NSDictionary dictionaryWithObjectsAndKeys:[NSFont systemFontOfSize:11], NSFontAttributeName, prevColor, NSForegroundColorAttributeName, nil];
     NSString *drawPrev = TruncatedStringForWidth(preview, prevAttrs, textW);
-    DrawSingleLineEmojiText(drawPrev, NSMakeRect(x, y + 21.0, textW, 14.0), prevColor, [NSFont systemFontOfSize:10]);
+    DrawSingleLineEmojiText(drawPrev, NSMakeRect(x, y + 22.0, textW, 17.0), prevColor, [NSFont systemFontOfSize:11]);
   }
 
   // Unread badge

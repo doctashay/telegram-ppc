@@ -44,7 +44,7 @@
 - (void)drawRect:(NSRect)dirtyRect {
   (void)dirtyRect;
   NSRect b = [self bounds];
-  [[NSColor colorWithCalibratedWhite:0.80 alpha:1.0] setFill];
+  [[NSColor colorWithCalibratedWhite:0.94 alpha:1.0] setFill];
   NSRectFill(b);
   [[NSColor colorWithCalibratedWhite:0.58 alpha:1.0] setStroke];
   [NSBezierPath strokeLineFromPoint:NSMakePoint(NSMinX(b), NSMaxY(b) - 0.5)

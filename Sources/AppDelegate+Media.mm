@@ -264,23 +264,19 @@ static NSString *PlaybackTimeString(double seconds) {
   }
 }
 
+- (void)playVideoMessage:(NSDictionary *)message {
+  long long mid = LongLongValue([message objectForKey:@"id"]);
+  NSInteger row = [self rowForMessageId:mid];
+  if (row < 0 || LongLongValue([message objectForKey:@"chat_id"]) != selectedChatId_) return;
+  [self stopInlineVideoPlayer];
+  requestedVideoMessageId_ = mid;
+  requestedVideoFileId_ = VideoFileId([message objectForKey:@"content"]);
+  NSString *path = [self videoPathForMessage:message requestDownload:YES];
+  if ([path length]) [self presentVideoAtPath:path row:row message:message];
+}
+
 - (void)playVideoAction:(NSMenuItem *)item {
-  id rep = [item representedObject];
-  NSString *path = nil;
-  if ([rep isKindOfClass:[NSString class]]) path = rep;
-  else if ([rep isKindOfClass:[NSDictionary class]]) path = [self videoPathForMessage:rep requestDownload:YES];
-  NSInteger row = [messageTable_ selectedRow];
-  NSDictionary *msg = [rep isKindOfClass:[NSDictionary class]] ? rep : nil;
-  if (!msg && row >= 0) {
-    NSNumber *cid = [NSNumber numberWithLongLong:selectedChatId_];
-    NSArray *ms = [messagesByChatId_ objectForKey:cid];
-      if (ms && (NSUInteger)row < [ms count]) msg = [ms objectAtIndex:(NSUInteger)row];
-  }
-  if ([msg isKindOfClass:[NSDictionary class]]) {
-    requestedVideoMessageId_ = LongLongValue([msg objectForKey:@"id"]);
-    requestedVideoFileId_ = VideoFileId([msg objectForKey:@"content"]);
-  }
-  [self presentVideoAtPath:path row:row message:msg];
+  [self playVideoMessage:[item representedObject]];
 }
 
 @end

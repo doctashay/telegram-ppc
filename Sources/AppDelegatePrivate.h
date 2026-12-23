@@ -41,6 +41,7 @@
 - (void)handleFileDictionary:(NSDictionary *)fd;
 - (NSString *)userNameForSender:(NSDictionary *)senderId;
 - (void)cacheUsersFromArray:(NSArray *)users;
+- (void)playVideoMessage:(NSDictionary *)message;
 - (NSString *)videoPathForMessage:(NSDictionary *)message requestDownload:(BOOL)request;
 - (void)presentVideoAtPath:(NSString *)path row:(NSInteger)row message:(NSDictionary *)message;
 - (void)showImagePreviewOverlayAtPath:(NSString *)path;

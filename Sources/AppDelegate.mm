@@ -806,7 +806,7 @@
     NSString *vp = [self videoPathForMessage:msg requestDownload:NO];
     NSString *title = [vp length] ? @"Play Video" : @"Download & Play Video";
     NSMenuItem *playItem = [menu addItemWithTitle:title action:@selector(playVideoAction:) keyEquivalent:@""];
-    [playItem setRepresentedObject:[vp length] ? (id)vp : (id)msg];
+    [playItem setRepresentedObject:msg];
   }
 
   if (isMine) {
@@ -970,10 +970,7 @@
     }
   }
   if ([contentType isEqualToString:@"messageVideo"]) {
-    requestedVideoMessageId_ = LongLongValue([msg objectForKey:@"id"]);
-    requestedVideoFileId_ = VideoFileId([msg objectForKey:@"content"]);
-    NSString *path = [self videoPathForMessage:msg requestDownload:YES];
-    if ([path length]) [self presentVideoAtPath:path row:row message:msg];
+    [self playVideoMessage:msg];
     return;
   }
   if (![contentType isEqualToString:@"messageText"]) return;

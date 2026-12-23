@@ -337,6 +337,7 @@ endif()
 message(STATUS "Sailplane CPU target: ${TELEGRAM_PPC_RESOLVED_CPU_TARGET}")
 
 if(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "generic")
+  target_compile_definitions(Sailplane PRIVATE SAILPLANE_SELECT_CPU=1)
   target_compile_options(Sailplane PRIVATE
     -mno-powerpc64
     -force_cpusubtype_ALL

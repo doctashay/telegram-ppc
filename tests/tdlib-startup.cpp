@@ -36,13 +36,19 @@ int main(int argc, char **argv) {
   firstRequest["@extra"] = modern ? "compatible" : "flat";
   send(client, firstRequest.dump().c_str());
   bool rejectedFlat = modern, acceptedCompatible = false, phoneReady = false, closed = false;
+  bool proxyReady = !modern;
   auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(20);
   while (!closed && std::chrono::steady_clock::now() < deadline) {
     const char *response = receive(0.1);
     if (!response) continue;
     json event = json::parse(response);
     if (event.value("@client_id", 0) != client) continue;
-    if (event.value("@extra", "") == "flat") {
+    if (event.value("@extra", "") == "proxy") {
+      proxyReady = event.value("@type", "") == "addedProxy" && event.value("id", 0) > 0 &&
+                   event.at("proxy").value("port", 0) == 1080;
+      if (!proxyReady) std::cerr << event.dump() << '\n';
+      send(client, "{\"@type\":\"close\"}");
+    } else if (event.value("@extra", "") == "flat") {
       rejectedFlat = event.value("@type", "") == "error";
       json request = TDLibInitializationRequest(parameters);
       request["@extra"] = "compatible";
@@ -58,15 +64,23 @@ int main(int argc, char **argv) {
         send(client, "{\"@type\":\"checkDatabaseEncryptionKey\",\"encryption_key\":\"\"}");
       } else if (state == "authorizationStateWaitPhoneNumber") {
         phoneReady = true;
-        send(client, "{\"@type\":\"close\"}");
+        if (modern) {
+          json proxy = {{"@type", "proxy"}, {"server", "127.0.0.1"}, {"port", 1080},
+                        {"type", {{"@type", "proxyTypeSocks5"}, {"username", ""}, {"password", ""}}}};
+          json add = {{"@type", "addProxy"}, {"proxy", proxy}, {"enable", false},
+                      {"comment", "Startup test"}, {"@extra", "proxy"}};
+          send(client, add.dump().c_str());
+        } else {
+          send(client, "{\"@type\":\"close\"}");
+        }
       }
       closed = state == "authorizationStateClosed";
     }
   }
-  if (!rejectedFlat || !acceptedCompatible || !phoneReady || !closed) {
+  if (!rejectedFlat || !acceptedCompatible || !phoneReady || !proxyReady || !closed) {
     std::cerr << "Startup regression: flat rejected=" << rejectedFlat
               << ", compatible accepted=" << acceptedCompatible << ", phone ready=" << phoneReady
-              << ", closed=" << closed << '\n';
+              << ", proxy ready=" << proxyReady << ", closed=" << closed << '\n';
     return 1;
   }
   std::cout << (modern ? "Modern TDLib reaches phone sign-in with the compatible request\n"

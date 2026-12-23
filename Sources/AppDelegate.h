@@ -66,6 +66,7 @@
   BOOL authRequestInFlight_;
   BOOL authProxyConfigurationInFlight_;
   BOOL authProxyCheckOnly_;
+  unsigned int authProxyAttempt_;
   int pendingAuthProxyId_;
   NSString *pendingAuthPhoneNumber_;
   NSString *verifiedAuthProxySettings_;

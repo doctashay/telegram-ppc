@@ -473,10 +473,11 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
 
 - (BOOL)applyProxySettingsBeforeAuth {
   [self saveProxyDefaults];
+  ++authProxyAttempt_;
   authProxyConfigurationInFlight_ = YES;
   pendingAuthProxyId_ = 0;
   if ([authProxyEnabledBtn_ state] != NSOnState) {
-    json p = {{"@type", "disableProxy"}, {"@extra", "sailplane-auth-proxy-disable"}};
+    json p = {{"@type", "disableProxy"}, {"@extra", {{"auth_proxy", "disable"}, {"attempt", authProxyAttempt_}}}};
     [bridge_ sendJSON:p];
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(proxyValidationTimedOut) object:nil];
     [self performSelector:@selector(proxyValidationTimedOut) withObject:nil afterDelay:10.0];
@@ -515,7 +516,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   }
   json proxy = {{"@type", "proxy"}, {"server", StdStringFromNSString(host)}, {"port", port}, {"type", proxyType}};
   json p = {{"@type", "addProxy"}, {"proxy", proxy}, {"enable", true}, {"comment", "Sailplane login"},
-            {"@extra", "sailplane-auth-proxy-add"}};
+            {"@extra", {{"auth_proxy", "add"}, {"attempt", authProxyAttempt_}}}};
   [bridge_ sendJSON:p];
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(proxyValidationTimedOut) object:nil];
   [self performSelector:@selector(proxyValidationTimedOut) withObject:nil afterDelay:20.0];
@@ -577,10 +578,13 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
 }
 
 - (BOOL)handleAuthProxyResponseJSON:(const json *)objPtr {
-  if (!objPtr || !objPtr->contains("@extra") || !(*objPtr)["@extra"].is_string()) return NO;
+  if (!objPtr || !objPtr->contains("@extra")) return NO;
   const json &obj = *objPtr;
-  NSString *extra = NSStringFromStdString(obj["@extra"].get<std::string>());
-  if (![extra hasPrefix:@"sailplane-auth-proxy-"]) return NO;
+  const json &tag = obj["@extra"];
+  if (!tag.is_object() || !tag.contains("auth_proxy") || !tag["auth_proxy"].is_string()) return NO;
+  // A late ping must never authorize the next sign-in attempt.
+  if (!authProxyConfigurationInFlight_ || !tag.contains("attempt") || tag["attempt"] != authProxyAttempt_) return YES;
+  NSString *extra = NSStringFromStdString(tag["auth_proxy"].get<std::string>());
 
   NSString *type = obj.contains("@type") && obj["@type"].is_string()
     ? NSStringFromStdString(obj["@type"].get<std::string>()) : @"";
@@ -591,24 +595,25 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     return YES;
   }
 
-  if ([extra isEqualToString:@"sailplane-auth-proxy-disable"]) {
-    [self completePendingPhoneAuthenticationWithProxy:NO];
+  if ([extra isEqualToString:@"disable"]) {
+    if ([type isEqualToString:@"ok"]) [self completePendingPhoneAuthenticationWithProxy:NO];
+    else [self failPendingProxyAuthentication:@"TDLib returned an invalid proxy response."];
     return YES;
   }
 
-  if ([extra isEqualToString:@"sailplane-auth-proxy-add"]) {
-    if (![type isEqualToString:@"addedProxy"] || !obj.contains("id") || !obj.contains("proxy") || !obj["proxy"].is_object()) {
+  if ([extra isEqualToString:@"add"]) {
+    if (![type isEqualToString:@"addedProxy"] || !obj.contains("id") || !obj["id"].is_number_integer() || obj["id"] <= 0 || !obj.contains("proxy") || !obj["proxy"].is_object()) {
       [self failPendingProxyAuthentication:@"TDLib returned an invalid proxy response."];
       return YES;
     }
     pendingAuthProxyId_ = obj["id"].get<int>();
-    json ping = {{"@type", "pingProxy"}, {"proxy", obj["proxy"]}, {"@extra", "sailplane-auth-proxy-ping"}};
+    json ping = {{"@type", "pingProxy"}, {"proxy", obj["proxy"]}, {"@extra", {{"auth_proxy", "ping"}, {"attempt", authProxyAttempt_}}}};
     [self setAuthWindowStatus:@"Testing proxy connection..."];
     [bridge_ sendJSON:ping];
     return YES;
   }
 
-  if ([extra isEqualToString:@"sailplane-auth-proxy-ping"]) {
+  if ([extra isEqualToString:@"ping"]) {
     if ([type isEqualToString:@"seconds"]) {
       if (authProxyCheckOnly_) [self completeStandaloneProxyCheck];
       else [self completePendingPhoneAuthenticationWithProxy:YES];

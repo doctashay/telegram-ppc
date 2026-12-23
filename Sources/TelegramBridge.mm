@@ -145,7 +145,8 @@ static NSString *SailplaneTDLibApplicationVersion() {
     return;
   }
   NSString *js = JSONStringFromJSON(payload);
-  BridgeLog(@"td_send client=%d %@", clientId_, js);
+  if (getenv("TELEGRAM_PPC_TDLIB_LOG") && payload.contains("@type") && payload["@type"].is_string())
+    BridgeLog(@"td_send client=%d %@", clientId_, NSStringFromStdString(payload["@type"].get<std::string>()));
   tdSend_(clientId_, [js UTF8String]);
 }
 
@@ -298,7 +299,8 @@ static NSString *SailplaneTDLibApplicationVersion() {
     if (!r) break;
     processed++;
     json o = JSONFromCString(r);
-    BridgeLog(@"td_receive %@", NSStringFromStdString(o.dump()));
+    if (getenv("TELEGRAM_PPC_TDLIB_LOG") && o.contains("@type") && o["@type"].is_string())
+      BridgeLog(@"td_receive %@", NSStringFromStdString(o["@type"].get<std::string>()));
     if (!o.is_null()) [delegate_ handleTDLibObjectJSON:&o];
   }
   if (processed == maxPerTick && !pollAgainScheduled_) {

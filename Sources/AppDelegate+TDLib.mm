@@ -270,13 +270,19 @@
   NSString *path = StringOrEmpty([local objectForKey:@"path"]);
   long long fid = LongLongValue([fd objectForKey:@"id"]);
   BOOL complete = [[local objectForKey:@"is_downloading_completed"] boolValue];
-  long long expectedSize = LongLongValue([fd objectForKey:@"expected_size"]);
-  if (!expectedSize) expectedSize = LongLongValue([fd objectForKey:@"size"]);
-  long long downloadedSize = LongLongValue([local objectForKey:@"downloaded_size"]);
-  if ([path length] > 0 && fid != 0 && (complete || (expectedSize > 0 && downloadedSize >= expectedSize))) {
+  if ([localPath length] > 0 && fid != 0 && complete) {
     NSNumber *fidk = [NSNumber numberWithLongLong:fid];
     [filePaths_ setObject:path forKey:fidk];
     [pendingDownloads_ removeObject:fidk];
+    if (fid == requestedVideoFileId_ && !inlineVideoPlayer_) {
+      NSInteger row = [self rowForMessageId:requestedVideoMessageId_];
+      NSArray *messages = [messagesByChatId_ objectForKey:[NSNumber numberWithLongLong:selectedChatId_]];
+      if (row >= 0 && (NSUInteger)row < [messages count]) {
+        NSDictionary *message = [messages objectAtIndex:(NSUInteger)row];
+        if (VideoFileId([message objectForKey:@"content"]) == fid)
+          [self presentVideoAtPath:localPath row:row message:message];
+      }
+    }
     if (fid == profilePhotoFileId_) {
       if (profilePhotoPath_) [profilePhotoPath_ release];
       profilePhotoPath_ = [path copy];
@@ -469,22 +475,6 @@
       if ([fo isKindOfClass:[NSDictionary class]]) {
         NSDictionary *fd = (NSDictionary *)fo;
         [self handleFileDictionary:fd];
-        NSDictionary *local = [fd objectForKey:@"local"];
-        NSString *path = StringOrEmpty([local objectForKey:@"path"]);
-        long long fid = LongLongValue([fd objectForKey:@"id"]);
-        long long expectedSize = LongLongValue([fd objectForKey:@"expected_size"]);
-        if (!expectedSize) expectedSize = LongLongValue([fd objectForKey:@"size"]);
-        long long downloadedSize = LongLongValue([local objectForKey:@"downloaded_size"]);
-        if ([path length] > 0 && fid != 0 && fid == requestedVideoFileId_ && downloadedSize > 0) {
-          NSInteger row = [self rowForMessageId:requestedVideoMessageId_];
-          if (row >= 0 && !inlineVideoPlayer_) {
-            NSNumber *cid = [NSNumber numberWithLongLong:selectedChatId_];
-            NSArray *ms = [messagesByChatId_ objectForKey:cid];
-            if (ms && (NSUInteger)row < [ms count]) {
-              [self presentVideoAtPath:path row:row message:[ms objectAtIndex:(NSUInteger)row]];
-            }
-          }
-        }
       }
     }
     return YES;

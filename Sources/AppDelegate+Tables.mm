@@ -332,9 +332,9 @@
   if (!chatTable_) return;
   NSInteger row = [chatTable_ selectedRow];
   if (row < 0 || row >= (NSInteger)[chatIds_ count]) return;
-  if (inlineVideoContainer_) [self stopInlineVideoPlayer];
   NSNumber *cid = [chatIds_ objectAtIndex:(NSUInteger)row];
   if (selectedChatId_ == [cid longLongValue]) return;
+  if (inlineVideoContainer_ || requestedVideoFileId_) [self stopInlineVideoPlayer];
   selectedChatId_ = [cid longLongValue];
   historyEnded_ = NO;
   [messageTable_ deselectAll:nil];

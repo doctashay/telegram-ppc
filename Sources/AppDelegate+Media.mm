@@ -25,11 +25,11 @@
   if (!expectedSize) expectedSize = LongLongValue([vfile objectForKey:@"size"]);
   long long downloadedSize = LongLongValue([local objectForKey:@"downloaded_size"]);
   long long fid = LongLongValue([vfile objectForKey:@"id"]);
-  if (![path length] && fid) {
+  if (!complete && fid) {
     path = [filePaths_ objectForKey:[NSNumber numberWithLongLong:fid]];
     complete = [path length] > 0;
   }
-  if ([path length] && (complete || downloadedSize > 0 || (expectedSize > 0 && downloadedSize >= expectedSize))) return path;
+  if (complete && [path length] && [[NSFileManager defaultManager] fileExistsAtPath:path]) return path;
 
   if (request && fid) {
     NSNumber *fidk = [NSNumber numberWithLongLong:fid];

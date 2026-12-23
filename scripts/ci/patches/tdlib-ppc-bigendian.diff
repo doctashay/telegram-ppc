@@ -691,3 +691,83 @@
 +    TlStorerUnsafe storer(packet.as_mutable_slice().ubegin());
 +    storer.store_int(telegram_api::updatesTooLong::ID);
      last_activity_timestamp_ = Time::now();
+--- /dev/null
++++ td/telegram/logevent/LogEventChecksum.h
+@@ -0,0 +1,29 @@
++#pragma once
++
++#include "td/utils/endian_load.h"
++#include "td/utils/tl_storers.h"
++
++namespace td {
++namespace log_event {
++
++constexpr int32 LOG_EVENT_CHECKSUM_FLAG = 1 << 30;
++
++// Older PPC builds wrote the flag and CRC in host order over a little-endian record.
++constexpr int32 PPC_CHECKSUM_FLAG = 1 << 6;
++
++inline int32 checksum_flag(int32 header) {
++  return (header & LOG_EVENT_CHECKSUM_FLAG) ? LOG_EVENT_CHECKSUM_FLAG : (header & PPC_CHECKSUM_FLAG);
++}
++
++inline void store_word(unsigned char *dst, uint32 word) {
++  TlStorerUnsafe storer(dst);
++  storer.store_int(static_cast<int32>(word));
++}
++
++inline uint32 load_checksum(int32 header, const void *src) {
++  auto word = static_cast<uint32>(le_load_int32(src));
++  return checksum_flag(header) == PPC_CHECKSUM_FLAG ? bswap32(word) : word;
++}
++
++}  // namespace log_event
++}  // namespace td
+--- td/telegram/logevent/LogEvent.h
++++ td/telegram/logevent/LogEvent.h
+@@ -9,2 +9,3 @@
+ #include "td/telegram/Global.h"
++#include "td/telegram/logevent/LogEventChecksum.h"
+ 
+@@ -148,5 +149,2 @@
+ 
+-// the flag is set in the version of data with checksum, which is stored after the data
+-constexpr int32 LOG_EVENT_CHECKSUM_FLAG = 1 << 30;
+-
+ class LogEventParser final : public WithVersion<WithContext<TlParser, Global *>> {
+--- td/telegram/logevent/LogEvent.cpp
++++ td/telegram/logevent/LogEvent.cpp
+@@ -28,3 +28,3 @@
+     }
+-    stored_version &= ~LOG_EVENT_CHECKSUM_FLAG;
++    stored_version &= ~checksum_flag(stored_version);
+   }
+@@ -56,7 +56,7 @@
+   CHECK(data.size() >= 2 * sizeof(int32));
+-  int32 version = as<int32>(data.begin());
++  int32 version = le_load_int32(data.begin());
+   CHECK((version & log_event::LOG_EVENT_CHECKSUM_FLAG) == 0);
+-  as<int32>(data.begin()) = version | log_event::LOG_EVENT_CHECKSUM_FLAG;
++  log_event::store_word(data.ubegin(), version | log_event::LOG_EVENT_CHECKSUM_FLAG);
+   auto size = data.size() - sizeof(uint32);
+-  as<uint32>(data.begin() + size) = crc32(data.substr(0, size));
++  log_event::store_word(data.ubegin() + size, crc32(data.substr(0, size)));
+ }
+@@ -64,3 +64,3 @@
+ bool has_log_event_checksum(Slice data) {
+-  return data.size() >= sizeof(int32) && (as<int32>(data.begin()) & log_event::LOG_EVENT_CHECKSUM_FLAG) != 0;
++  return data.size() >= sizeof(int32) && log_event::checksum_flag(le_load_int32(data.begin())) != 0;
+ }
+@@ -72,3 +72,3 @@
+   auto size = data.size() - sizeof(uint32);
+-  return crc32(data.substr(0, size)) == as<uint32>(data.begin() + size);
++  return crc32(data.substr(0, size)) == log_event::load_checksum(le_load_int32(data.begin()), data.begin() + size);
+ }
+--- td/telegram/files/FileDb.cpp
++++ td/telegram/files/FileDb.cpp
+@@ -308,3 +308,4 @@
+     data_str = value.substr(0, value.size() - sizeof(uint32)).str();
+-    as<int32>(&data_str[0]) = as<int32>(&data_str[0]) & ~log_event::LOG_EVENT_CHECKSUM_FLAG;
++    auto header = le_load_int32(data_str.data());
++    log_event::store_word(MutableSlice(data_str).ubegin(), header & ~log_event::checksum_flag(header));
+     value = data_str;

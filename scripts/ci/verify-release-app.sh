@@ -27,8 +27,13 @@ done
 
 for cpu in g4 g5; do
   variant="$app/Contents/MacOS/Sailplane-$cpu"
-  test -x "$variant"
-  "$TELEGRAM_PPC_LIPO" "$variant" -verify_arch ppc
+  if [ ! -x "$variant" ]; then
+    echo "missing executable: $variant" >&2
+    exit 1
+  fi
+  # Both tuned 32-bit executables can carry the ppc7400 Mach-O subtype.
+  "$TELEGRAM_PPC_LIPO" "$variant" -verify_arch ppc7400 ||
+    "$TELEGRAM_PPC_LIPO" "$variant" -verify_arch ppc
 done
 
 verify_ppc_tdlib_patch() {

@@ -19,7 +19,7 @@ SOURCES = (
     ("openssl-1.1.1w", ".tar.gz",
      "https://github.com/openssl/openssl/releases/download/OpenSSL_1_1_1w/openssl-1.1.1w.tar.gz",
      "cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8"),
-    ("zlib-1.3.1", ".tar.gz", "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
+    ("zlib-1.3.1", ".tar.gz", "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz",
      "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"),
     ("curl-8.13.0", ".tar.xz", "https://curl.se/download/curl-8.13.0.tar.xz",
      "4a093979a3c2d02de2fbc00549a32771007f2e78032c6faa5ecd2f7a9e152025"),

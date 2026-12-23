@@ -12,7 +12,7 @@ binary="$app/Contents/MacOS/Sailplane"
 frameworks="$app/Contents/Frameworks"
 plist="$app/Contents/Info.plist"
 
-for path in "$binary" "$frameworks/libtdjson.dylib" "$plist"; do
+for path in "$binary" "$frameworks/libtdjson.dylib" "$plist" "$app/Contents/Resources/"{en,ro}.lproj/Localizable.strings; do
   if [ ! -e "$path" ]; then
     echo "release app is missing $path" >&2
     exit 1

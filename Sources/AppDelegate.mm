@@ -34,84 +34,84 @@
   [ami setSubmenu:am];
   SEL setAppleMenuSel = NSSelectorFromString(@"setAppleMenu:");
   if ([NSApp respondsToSelector:setAppleMenuSel]) [NSApp performSelector:setAppleMenuSel withObject:am];
-  NSMenuItem *aboutItem = [am addItemWithTitle:@"About Sailplane" action:@selector(showAboutPanel:) keyEquivalent:@""];
+  NSMenuItem *aboutItem = [am addItemWithTitle:NSLocalizedString(@"About Sailplane", nil) action:@selector(showAboutPanel:) keyEquivalent:@""];
   [aboutItem setTarget:self];
   [aboutItem setEnabled:YES];
   [am addItem:[NSMenuItem separatorItem]];
-  NSMenuItem *updatesItem = [am addItemWithTitle:@"Check for Updates..." action:@selector(checkForUpdates:) keyEquivalent:@""];
+  NSMenuItem *updatesItem = [am addItemWithTitle:NSLocalizedString(@"Check for Updates...", nil) action:@selector(checkForUpdates:) keyEquivalent:@""];
   [updatesItem setTarget:self];
   [updatesItem setEnabled:YES];
   [am addItem:[NSMenuItem separatorItem]];
-  [am addItemWithTitle:@"Preferences..." action:nil keyEquivalent:@","];
+  [am addItemWithTitle:NSLocalizedString(@"Preferences...", nil) action:nil keyEquivalent:@","];
   [am addItem:[NSMenuItem separatorItem]];
-  NSMenuItem *services = [[[NSMenuItem alloc] initWithTitle:@"Services" action:NULL keyEquivalent:@""] autorelease];
-  NSMenu *servicesMenu = [[[NSMenu alloc] initWithTitle:@"Services"] autorelease];
+  NSMenuItem *services = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Services", nil) action:NULL keyEquivalent:@""] autorelease];
+  NSMenu *servicesMenu = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Services", nil)] autorelease];
   [services setSubmenu:servicesMenu];
   [am addItem:services];
   [NSApp setServicesMenu:servicesMenu];
   [am addItem:[NSMenuItem separatorItem]];
-  [am addItemWithTitle:@"Hide Sailplane" action:@selector(hide:) keyEquivalent:@"h"];
-  NSMenuItem *hideOthers = [am addItemWithTitle:@"Hide Others" action:@selector(hideOtherApplications:) keyEquivalent:@"h"];
+  [am addItemWithTitle:NSLocalizedString(@"Hide Sailplane", nil) action:@selector(hide:) keyEquivalent:@"h"];
+  NSMenuItem *hideOthers = [am addItemWithTitle:NSLocalizedString(@"Hide Others", nil) action:@selector(hideOtherApplications:) keyEquivalent:@"h"];
   [hideOthers setKeyEquivalentModifierMask:NSCommandKeyMask | NSAlternateKeyMask];
-  [am addItemWithTitle:@"Show All" action:@selector(unhideAllApplications:) keyEquivalent:@""];
+  [am addItemWithTitle:NSLocalizedString(@"Show All", nil) action:@selector(unhideAllApplications:) keyEquivalent:@""];
   [am addItem:[NSMenuItem separatorItem]];
-  [am addItemWithTitle:@"Quit Sailplane" action:@selector(terminate:) keyEquivalent:@"q"];
+  [am addItemWithTitle:NSLocalizedString(@"Quit Sailplane", nil) action:@selector(terminate:) keyEquivalent:@"q"];
 
-  NSMenuItem *fmi = [[[NSMenuItem alloc] initWithTitle:@"File" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *fmi = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"File", nil) action:NULL keyEquivalent:@""] autorelease];
   [mb addItem:fmi];
-  NSMenu *fm = [[[NSMenu alloc] initWithTitle:@"File"] autorelease];
+  NSMenu *fm = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"File", nil)] autorelease];
   [fmi setSubmenu:fm];
-  [fm addItemWithTitle:@"Close Window" action:@selector(performClose:) keyEquivalent:@"w"];
+  [fm addItemWithTitle:NSLocalizedString(@"Close Window", nil) action:@selector(performClose:) keyEquivalent:@"w"];
 
-  NSMenuItem *emi = [[[NSMenuItem alloc] initWithTitle:@"Edit" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *emi = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Edit", nil) action:NULL keyEquivalent:@""] autorelease];
   [mb addItem:emi];
-  NSMenu *em = [[[NSMenu alloc] initWithTitle:@"Edit"] autorelease];
+  NSMenu *em = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Edit", nil)] autorelease];
   [emi setSubmenu:em];
-  [em addItemWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"];
-  [em addItemWithTitle:@"Redo" action:@selector(redo:) keyEquivalent:@"Z"];
+  [em addItemWithTitle:NSLocalizedString(@"Undo", nil) action:@selector(undo:) keyEquivalent:@"z"];
+  [em addItemWithTitle:NSLocalizedString(@"Redo", nil) action:@selector(redo:) keyEquivalent:@"Z"];
   [em addItem:[NSMenuItem separatorItem]];
-  [em addItemWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
-  [em addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
-  [em addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
+  [em addItemWithTitle:NSLocalizedString(@"Cut", nil) action:@selector(cut:) keyEquivalent:@"x"];
+  [em addItemWithTitle:NSLocalizedString(@"Copy", nil) action:@selector(copy:) keyEquivalent:@"c"];
+  [em addItemWithTitle:NSLocalizedString(@"Paste", nil) action:@selector(paste:) keyEquivalent:@"v"];
   [em addItem:[NSMenuItem separatorItem]];
-  [em addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
+  [em addItemWithTitle:NSLocalizedString(@"Select All", nil) action:@selector(selectAll:) keyEquivalent:@"a"];
 
-  NSMenuItem *vmi = [[[NSMenuItem alloc] initWithTitle:@"View" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *vmi = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"View", nil) action:NULL keyEquivalent:@""] autorelease];
   [mb addItem:vmi];
-  NSMenu *vm = [[[NSMenu alloc] initWithTitle:@"View"] autorelease];
+  NSMenu *vm = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"View", nil)] autorelease];
   [vmi setSubmenu:vm];
-  [vm addItemWithTitle:@"Show Toolbar" action:@selector(toggleToolbarShown:) keyEquivalent:@""];
-  [vm addItemWithTitle:@"Customize Toolbar..." action:@selector(runToolbarCustomizationPalette:) keyEquivalent:@""];
+  [vm addItemWithTitle:NSLocalizedString(@"Show Toolbar", nil) action:@selector(toggleToolbarShown:) keyEquivalent:@""];
+  [vm addItemWithTitle:NSLocalizedString(@"Customize Toolbar...", nil) action:@selector(runToolbarCustomizationPalette:) keyEquivalent:@""];
   [vm addItem:[NSMenuItem separatorItem]];
-  [vm addItemWithTitle:@"Search Chats" action:@selector(focusSearch:) keyEquivalent:@"f"];
+  [vm addItemWithTitle:NSLocalizedString(@"Search Chats", nil) action:@selector(focusSearch:) keyEquivalent:@"f"];
 
-  NSMenuItem *cmi = [[[NSMenuItem alloc] initWithTitle:@"Chat" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *cmi = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Chat", nil) action:NULL keyEquivalent:@""] autorelease];
   [mb addItem:cmi];
-  NSMenu *cm = [[[NSMenu alloc] initWithTitle:@"Chat"] autorelease];
+  NSMenu *cm = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Chat", nil)] autorelease];
   [cmi setSubmenu:cm];
-  [cm addItemWithTitle:@"Refresh Chats" action:@selector(refreshChatsAction:) keyEquivalent:@"r"];
-  [cm addItemWithTitle:@"Call" action:@selector(callButtonClicked:) keyEquivalent:@"l"];
+  [cm addItemWithTitle:NSLocalizedString(@"Refresh Chats", nil) action:@selector(refreshChatsAction:) keyEquivalent:@"r"];
+  [cm addItemWithTitle:NSLocalizedString(@"Call", nil) action:@selector(callButtonClicked:) keyEquivalent:@"l"];
 
-  NSMenuItem *mmi = [[[NSMenuItem alloc] initWithTitle:@"Message" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *mmi = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Message", nil) action:NULL keyEquivalent:@""] autorelease];
   [mb addItem:mmi];
-  NSMenu *mm = [[[NSMenu alloc] initWithTitle:@"Message"] autorelease];
+  NSMenu *mm = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Message", nil)] autorelease];
   [mmi setSubmenu:mm];
-  [mm addItemWithTitle:@"Send" action:@selector(sendCurrentMessage:) keyEquivalent:@"\r"];
-  [mm addItemWithTitle:@"Attach File..." action:@selector(attachFile:) keyEquivalent:@"u"];
+  [mm addItemWithTitle:NSLocalizedString(@"Send", nil) action:@selector(sendCurrentMessage:) keyEquivalent:@"\r"];
+  [mm addItemWithTitle:NSLocalizedString(@"Attach File...", nil) action:@selector(attachFile:) keyEquivalent:@"u"];
 
-  NSMenuItem *wmi = [[[NSMenuItem alloc] initWithTitle:@"Window" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *wmi = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Window", nil) action:NULL keyEquivalent:@""] autorelease];
   [mb addItem:wmi];
-  NSMenu *wm = [[[NSMenu alloc] initWithTitle:@"Window"] autorelease];
+  NSMenu *wm = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Window", nil)] autorelease];
   [wmi setSubmenu:wm];
-  [wm addItemWithTitle:@"Minimize" action:@selector(performMiniaturize:) keyEquivalent:@"m"];
-  [wm addItemWithTitle:@"Zoom" action:@selector(performZoom:) keyEquivalent:@""];
+  [wm addItemWithTitle:NSLocalizedString(@"Minimize", nil) action:@selector(performMiniaturize:) keyEquivalent:@"m"];
+  [wm addItemWithTitle:NSLocalizedString(@"Zoom", nil) action:@selector(performZoom:) keyEquivalent:@""];
   [NSApp setWindowsMenu:wm];
 
-  NSMenuItem *hmi = [[[NSMenuItem alloc] initWithTitle:@"Help" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *hmi = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Help", nil) action:NULL keyEquivalent:@""] autorelease];
   [mb addItem:hmi];
-  NSMenu *hm = [[[NSMenu alloc] initWithTitle:@"Help"] autorelease];
+  NSMenu *hm = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Help", nil)] autorelease];
   [hmi setSubmenu:hm];
-  [hm addItemWithTitle:@"Sailplane Help" action:nil keyEquivalent:@""];
+  [hm addItemWithTitle:NSLocalizedString(@"Sailplane Help", nil) action:nil keyEquivalent:@""];
 }
 
 - (IBAction)showAboutPanel:(id)sender {
@@ -201,7 +201,7 @@
   NSToolbarItem *item = [[[NSToolbarItem alloc] initWithItemIdentifier:identifier] autorelease];
   if ([identifier isEqualToString:@"Refresh"]) {
     [item setLabel:@"Refresh"];
-    [item setPaletteLabel:@"Refresh Chats"];
+    [item setPaletteLabel:NSLocalizedString(@"Refresh Chats", nil)];
     [item setToolTip:@"Refresh chats"];
     [item setTarget:self];
     [item setAction:@selector(refreshChatsAction:)];
@@ -216,7 +216,7 @@
       [[searchField_ cell] setPlaceholderString:@"Search"];
     }
     [item setLabel:@"Search"];
-    [item setPaletteLabel:@"Search Chats"];
+    [item setPaletteLabel:NSLocalizedString(@"Search Chats", nil)];
     [item setView:searchField_];
     [item setMinSize:NSMakeSize(160, 22)];
     [item setMaxSize:NSMakeSize(260, 22)];
@@ -232,8 +232,8 @@
       [callButton_ setToolTip:@"Start a call with the selected chat"];
       [callButton_ setEnabled:NO];
     }
-    [item setLabel:@"Call"];
-    [item setPaletteLabel:@"Call"];
+    [item setLabel:NSLocalizedString(@"Call", nil)];
+    [item setPaletteLabel:NSLocalizedString(@"Call", nil)];
     [item setView:callButton_];
     [item setMinSize:NSMakeSize(34, 28)];
     [item setMaxSize:NSMakeSize(34, 28)];
@@ -247,8 +247,8 @@
       [profileButton_ setToolTip:@"Account actions"];
       [self updateProfilePhoto];
     }
-    [item setLabel:@"Account"];
-    [item setPaletteLabel:@"Account"];
+    [item setLabel:NSLocalizedString(@"Account", nil)];
+    [item setPaletteLabel:NSLocalizedString(@"Account", nil)];
     [item setView:profileButton_];
     [item setMinSize:NSMakeSize(32, 32)];
     [item setMaxSize:NSMakeSize(32, 32)];
@@ -403,17 +403,17 @@
   [callBarLabel_ setTextColor:[NSColor blackColor]];
   [callBar_ addSubview:callBarLabel_];
   callAcceptBtn_ = [[[NSButton alloc] initWithFrame:NSMakeRect(callBar_.frame.size.width - 210, 4, 70, 23)] autorelease];
-  [callAcceptBtn_ setTitle:@"Accept"]; [callAcceptBtn_ setButtonType:NSMomentaryPushInButton];
+  [callAcceptBtn_ setTitle:NSLocalizedString(@"Accept", nil)]; [callAcceptBtn_ setButtonType:NSMomentaryPushInButton];
   [callAcceptBtn_ setBezelStyle:NSRoundedBezelStyle]; [callAcceptBtn_ setFont:[NSFont systemFontOfSize:11]];
   [callAcceptBtn_ setTarget:self]; [callAcceptBtn_ setAction:@selector(acceptCallAction:)];
   [callBar_ addSubview:callAcceptBtn_];
   callDeclineBtn_ = [[[NSButton alloc] initWithFrame:NSMakeRect(callBar_.frame.size.width - 132, 4, 70, 23)] autorelease];
-  [callDeclineBtn_ setTitle:@"Decline"]; [callDeclineBtn_ setButtonType:NSMomentaryPushInButton];
+  [callDeclineBtn_ setTitle:NSLocalizedString(@"Decline", nil)]; [callDeclineBtn_ setButtonType:NSMomentaryPushInButton];
   [callDeclineBtn_ setBezelStyle:NSRoundedBezelStyle]; [callDeclineBtn_ setFont:[NSFont systemFontOfSize:11]];
   [callDeclineBtn_ setTarget:self]; [callDeclineBtn_ setAction:@selector(declineCallAction:)];
   [callBar_ addSubview:callDeclineBtn_];
   callEndBtn_ = [[[NSButton alloc] initWithFrame:NSMakeRect(callBar_.frame.size.width - 90, 4, 80, 23)] autorelease];
-  [callEndBtn_ setTitle:@"End Call"]; [callEndBtn_ setButtonType:NSMomentaryPushInButton];
+  [callEndBtn_ setTitle:NSLocalizedString(@"End Call", nil)]; [callEndBtn_ setButtonType:NSMomentaryPushInButton];
   [callEndBtn_ setBezelStyle:NSRoundedBezelStyle]; [callEndBtn_ setFont:[NSFont systemFontOfSize:11]];
   [callEndBtn_ setTarget:self]; [callEndBtn_ setAction:@selector(endCallAction:)];
   [callEndBtn_ setHidden:YES];
@@ -426,7 +426,7 @@
   messageTable_ = [[[NSTableView alloc] initWithFrame:[[messageScrollView_ contentView] bounds]] autorelease];
   [messageTable_ setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
   NSTableColumn *mc = [[[NSTableColumn alloc] initWithIdentifier:@"message"] autorelease];
-  [mc setWidth:w - 302]; [[mc headerCell] setStringValue:@"Messages"]; [messageTable_ addTableColumn:mc];
+  [mc setWidth:w - 302]; [[mc headerCell] setStringValue:NSLocalizedString(@"Messages", nil)]; [messageTable_ addTableColumn:mc];
   MessageCell *mcell = [[[MessageCell alloc] init] autorelease];
   [mc setDataCell:mcell];
   [messageTable_ setDelegate:self]; [messageTable_ setDataSource:self];
@@ -444,7 +444,7 @@
   [replyBarContainer_ setHidden:YES];
   [conversationView_ addSubview:replyBarContainer_];
   cancelReplyBtn_ = [[[NSButton alloc] initWithFrame:NSMakeRect(10, 1, 70, 22)] autorelease];
-  [cancelReplyBtn_ setTitle:@"Cancel"];
+  [cancelReplyBtn_ setTitle:NSLocalizedString(@"Cancel", nil)];
   [cancelReplyBtn_ setButtonType:NSMomentaryPushInButton];
   [cancelReplyBtn_ setBezelStyle:NSRoundedBezelStyle];
   [cancelReplyBtn_ setFont:[NSFont systemFontOfSize:11]];
@@ -463,7 +463,7 @@
   attachButton_ = [[[NSButton alloc] initWithFrame:NSMakeRect(10, 10, 78, 23)] autorelease];
   [attachButton_ setButtonType:NSMomentaryPushInButton];
   [attachButton_ setBezelStyle:NSRoundedBezelStyle];
-  [attachButton_ setTitle:@"Attach"];
+  [attachButton_ setTitle:NSLocalizedString(@"Attach", nil)];
   [attachButton_ setFont:[NSFont systemFontOfSize:11]];
   [attachButton_ setToolTip:@"Attach a file"];
   [attachButton_ setTarget:self]; [attachButton_ setAction:@selector(attachFile:)];
@@ -478,7 +478,7 @@
   sendButton_ = [[[NSButton alloc] initWithFrame:NSMakeRect(w - 366, 10, 72, 23)] autorelease];
   [sendButton_ setButtonType:NSMomentaryPushInButton];
   [sendButton_ setBezelStyle:NSRoundedBezelStyle];
-  [sendButton_ setTitle:@"Send"];
+  [sendButton_ setTitle:NSLocalizedString(@"Send", nil)];
   [sendButton_ setFont:[NSFont systemFontOfSize:11]];
   [sendButton_ setToolTip:@"Send message"];
   [sendButton_ setTarget:self]; [sendButton_ setAction:@selector(sendCurrentMessage:)];
@@ -558,10 +558,10 @@
 
 - (void)profileClicked:(id)sender {
   (void)sender;
-  NSMenu *menu = [[[NSMenu alloc] initWithTitle:@"Profile"] autorelease];
-  [menu addItemWithTitle:@"Account" action:nil keyEquivalent:@""];
+  NSMenu *menu = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Profile", nil)] autorelease];
+  [menu addItemWithTitle:NSLocalizedString(@"Account", nil) action:nil keyEquivalent:@""];
   [menu addItem:[NSMenuItem separatorItem]];
-  [menu addItemWithTitle:@"Logout" action:@selector(logout:) keyEquivalent:@""];
+  [menu addItemWithTitle:NSLocalizedString(@"Logout", nil) action:@selector(logout:) keyEquivalent:@""];
   [NSMenu popUpContextMenu:menu withEvent:[NSApp currentEvent] forView:profileButton_];
 }
 
@@ -734,7 +734,7 @@
 - (void)cancelReplyEdit {
   replyToMessageId_ = 0; editMessageId_ = 0;
   if (replyBarContainer_) [replyBarContainer_ setHidden:YES];
-  if (sendButton_) [sendButton_ setTitle:@"Send"];
+  if (sendButton_) [sendButton_ setTitle:NSLocalizedString(@"Send", nil)];
   [self updateMainLayout];
 }
 
@@ -754,7 +754,7 @@
   if ([sid isKindOfClass:[NSDictionary class]]) suid = LongLongValue([sid objectForKey:@"user_id"]);
   BOOL isMine = (suid != 0 && meUserId_ != 0 && suid == meUserId_);
 
-  NSMenu *menu = [[[NSMenu alloc] initWithTitle:@"Message"] autorelease];
+  NSMenu *menu = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Message", nil)] autorelease];
 
   // Show more / collapse for long messages
   if ([ContentTypeForMessage(msg) isEqualToString:@"messageText"]) {
@@ -779,10 +779,10 @@
   }
 
   if (isMine) {
-    NSMenuItem *editItem = [menu addItemWithTitle:@"Edit" action:@selector(messageEditAction:) keyEquivalent:@""];
+    NSMenuItem *editItem = [menu addItemWithTitle:NSLocalizedString(@"Edit", nil) action:@selector(messageEditAction:) keyEquivalent:@""];
     [editItem setRepresentedObject:[msg objectForKey:@"id"]];
 
-    NSMenuItem *delItem = [menu addItemWithTitle:@"Delete" action:@selector(messageDeleteAction:) keyEquivalent:@""];
+    NSMenuItem *delItem = [menu addItemWithTitle:NSLocalizedString(@"Delete", nil) action:@selector(messageDeleteAction:) keyEquivalent:@""];
     [delItem setRepresentedObject:[msg objectForKey:@"id"]];
   }
 
@@ -796,7 +796,7 @@
     "\xF0\x9F\x90\xB3", "\xF0\x9F\x92\xAF", "\xF0\x9F\x91\x80",
     "\xF0\x9F\x8D\x8C"
   };
-  NSMenu *rxMenu = [[[NSMenu alloc] initWithTitle:@"Reactions"] autorelease];
+  NSMenu *rxMenu = [[[NSMenu alloc] initWithTitle:NSLocalizedString(@"Reactions", nil)] autorelease];
   NSUInteger commonEmojiCount = sizeof(commonEmojiUtf8) / sizeof(commonEmojiUtf8[0]);
   for (NSUInteger i = 0; i < commonEmojiCount; i++) {
     NSString *e = [NSString stringWithUTF8String:commonEmojiUtf8[i]];
@@ -805,7 +805,7 @@
     NSDictionary *rep = [NSDictionary dictionaryWithObjectsAndKeys:[msg objectForKey:@"id"], @"msgId", e, @"emoji", nil];
     [rxi setRepresentedObject:rep];
   }
-  NSMenuItem *rxParent = [[[NSMenuItem alloc] initWithTitle:@"Reactions" action:NULL keyEquivalent:@""] autorelease];
+  NSMenuItem *rxParent = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Reactions", nil) action:NULL keyEquivalent:@""] autorelease];
   [rxParent setSubmenu:rxMenu];
   [menu insertItem:rxParent atIndex:0];
   return menu;
@@ -834,7 +834,7 @@
   [replyBarLabel_ setStringValue:preview];
   [replyBarContainer_ setHidden:NO];
   [self updateMainLayout];
-  [sendButton_ setTitle:@"Reply"];
+  [sendButton_ setTitle:NSLocalizedString(@"Reply", nil)];
   [composeField_ selectText:nil];
   [mainWindow_ makeFirstResponder:composeField_];
 }
@@ -855,10 +855,10 @@
       }
     }
   }
-  [replyBarLabel_ setStringValue:@"Editing message"];
+  [replyBarLabel_ setStringValue:NSLocalizedString(@"Editing message", nil)];
   [replyBarContainer_ setHidden:NO];
   [self updateMainLayout];
-  [sendButton_ setTitle:@"Save"];
+  [sendButton_ setTitle:NSLocalizedString(@"Save", nil)];
   [composeField_ selectText:nil];
   [mainWindow_ makeFirstResponder:composeField_];
 }

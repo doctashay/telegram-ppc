@@ -459,7 +459,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     return;
   }
   if ([authProxyEnabledBtn_ state] != NSOnState) {
-    [self setAuthWindowStatus:@"Turn on Use proxy before checking the connection."];
+    [self setAuthWindowStatus:NSLocalizedString(@"Turn on Use proxy before checking the connection.", nil)];
     return;
   }
   [pendingAuthPhoneNumber_ release]; pendingAuthPhoneNumber_ = nil;
@@ -468,7 +468,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     authProxyCheckOnly_ = NO;
     return;
   }
-  [self setAuthBusy:YES message:@"Checking proxy connection..."];
+  [self setAuthBusy:YES message:NSLocalizedString(@"Checking proxy connection...", nil)];
 }
 
 - (BOOL)applyProxySettingsBeforeAuth {
@@ -491,7 +491,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   BOOL validPort = [portText length] && [portScanner scanInt:&port] && [portScanner isAtEnd] && port > 0 && port <= 65535;
   if (![host length] || !validPort) {
     authProxyConfigurationInFlight_ = NO;
-    [self setAuthWindowStatus:@"Enter a valid proxy host and port."];
+    [self setAuthWindowStatus:NSLocalizedString(@"Enter a valid proxy host and port.", nil)];
     [authWindow_ makeFirstResponder:![host length] ? (NSResponder *)authProxyHostField_ : (NSResponder *)authProxyPortField_];
     return NO;
   }
@@ -506,7 +506,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   } else if ([type isEqualToString:@"mtproto"]) {
     if (![secret length]) {
       authProxyConfigurationInFlight_ = NO;
-      [self setAuthWindowStatus:@"Enter the MTProto secret."];
+      [self setAuthWindowStatus:NSLocalizedString(@"Enter the MTProto secret.", nil)];
       [authWindow_ makeFirstResponder:authProxySecretField_];
       return NO;
     }
@@ -541,7 +541,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   [self invalidateVerifiedProxySettings];
   [self clearPendingProxyAuthentication];
   [self setAuthBusy:NO message:nil];
-  [self setAuthWindowStatus:message ? message : @"Proxy connection failed."];
+  [self setAuthWindowStatus:message ? message : NSLocalizedString(@"Proxy connection failed.", nil)];
   [authStatusLabel_ setTextColor:[NSColor colorWithCalibratedRed:0.72 green:0.08 blue:0.08 alpha:1.0]];
   [authWindow_ makeFirstResponder:([authProxyEnabledBtn_ state] == NSOnState
     ? (NSResponder *)authProxyHostField_ : (NSResponder *)authPhoneField_)];
@@ -552,7 +552,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   verifiedAuthProxySettings_ = [[self currentProxySettingsSignature] copy];
   [self clearPendingProxyAuthentication];
   [self setAuthBusy:NO message:nil];
-  [self setAuthWindowStatus:@"Proxy connection successful."];
+  [self setAuthWindowStatus:NSLocalizedString(@"Proxy connection successful.", nil)];
   [authStatusLabel_ setTextColor:[NSColor colorWithCalibratedRed:0.08 green:0.48 blue:0.12 alpha:1.0]];
 }
 
@@ -565,16 +565,16 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   [self clearPendingProxyAuthentication];
   if (![phone length] || ![[bridge_ authorizationState] isEqualToString:@"authorizationStateWaitPhoneNumber"]) {
     [self setAuthBusy:NO message:nil];
-    [self setAuthWindowStatus:@"Sign-in state changed. Enter your phone number again."];
+    [self setAuthWindowStatus:NSLocalizedString(@"Sign-in state changed. Enter your phone number again.", nil)];
     return;
   }
-  [self setAuthBusy:YES message:(usedProxy ? @"Proxy verified. Sending phone number..." : @"Sending phone number...")];
+  [self setAuthBusy:YES message:(usedProxy ? NSLocalizedString(@"Proxy verified. Sending phone number...", nil) : NSLocalizedString(@"Sending phone number...", nil))];
   [bridge_ submitAuthInput:phone];
 }
 
 - (void)proxyValidationTimedOut {
   if (!authProxyConfigurationInFlight_) return;
-  [self failPendingProxyAuthentication:@"Proxy test timed out. Check the host and port."];
+  [self failPendingProxyAuthentication:NSLocalizedString(@"Proxy test timed out. Check the host and port.", nil)];
 }
 
 - (BOOL)handleAuthProxyResponseJSON:(const json *)objPtr {
@@ -591,24 +591,24 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   if ([type isEqualToString:@"error"]) {
     NSString *detail = obj.contains("message") && obj["message"].is_string()
       ? NSStringFromStdString(obj["message"].get<std::string>()) : @"Unknown error";
-    [self failPendingProxyAuthentication:[NSString stringWithFormat:@"Proxy connection failed: %@", detail]];
+    [self failPendingProxyAuthentication:[NSString stringWithFormat:NSLocalizedString(@"Proxy connection failed: %@", nil), detail]];
     return YES;
   }
 
   if ([extra isEqualToString:@"disable"]) {
     if ([type isEqualToString:@"ok"]) [self completePendingPhoneAuthenticationWithProxy:NO];
-    else [self failPendingProxyAuthentication:@"TDLib returned an invalid proxy response."];
+    else [self failPendingProxyAuthentication:NSLocalizedString(@"TDLib returned an invalid proxy response.", nil)];
     return YES;
   }
 
   if ([extra isEqualToString:@"add"]) {
     if (![type isEqualToString:@"addedProxy"] || !obj.contains("id") || !obj["id"].is_number_integer() || obj["id"] <= 0 || !obj.contains("proxy") || !obj["proxy"].is_object()) {
-      [self failPendingProxyAuthentication:@"TDLib returned an invalid proxy response."];
+      [self failPendingProxyAuthentication:NSLocalizedString(@"TDLib returned an invalid proxy response.", nil)];
       return YES;
     }
     pendingAuthProxyId_ = obj["id"].get<int>();
     json ping = {{"@type", "pingProxy"}, {"proxy", obj["proxy"]}, {"@extra", {{"auth_proxy", "ping"}, {"attempt", authProxyAttempt_}}}};
-    [self setAuthWindowStatus:@"Testing proxy connection..."];
+    [self setAuthWindowStatus:NSLocalizedString(@"Testing proxy connection...", nil)];
     [bridge_ sendJSON:ping];
     return YES;
   }
@@ -618,7 +618,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
       if (authProxyCheckOnly_) [self completeStandaloneProxyCheck];
       else [self completePendingPhoneAuthenticationWithProxy:YES];
     } else {
-      [self failPendingProxyAuthentication:@"Proxy test failed."];
+      [self failPendingProxyAuthentication:NSLocalizedString(@"Proxy test failed.", nil)];
     }
     return YES;
   }
@@ -629,7 +629,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   BOOL phoneStep = [state isEqualToString:@"authorizationStateWaitPhoneNumber"] || ![state length];
   BOOL passwordStep = [state isEqualToString:@"authorizationStateWaitPassword"];
   if (authTitleLabel_) {
-    [authTitleLabel_ setStringValue:(phoneStep ? @"Sign in to Sailplane" : (passwordStep ? @"Two-step verification" : @"Enter login code"))];
+    [authTitleLabel_ setStringValue:(phoneStep ? NSLocalizedString(@"Sign in to Sailplane", nil) : (passwordStep ? NSLocalizedString(@"Two-step verification", nil) : NSLocalizedString(@"Enter login code", nil)))];
   }
   [authCountryLabel_ setHidden:!phoneStep];
   [authCountryPopup_ setHidden:!phoneStep];
@@ -638,8 +638,8 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   [authCodeLabel_ setHidden:phoneStep];
   [authCodeField_ setHidden:phoneStep];
   [authProxyBox_ setHidden:!phoneStep];
-  [authCodeLabel_ setStringValue:(passwordStep ? @"Password:" : @"Authorization Code:")];
-  [authSubmitBtn_ setTitle:(phoneStep ? @"Continue" : @"Sign In")];
+  [authCodeLabel_ setStringValue:(passwordStep ? NSLocalizedString(@"Password:", nil) : NSLocalizedString(@"Authorization Code:", nil))];
+  [authSubmitBtn_ setTitle:(phoneStep ? NSLocalizedString(@"Continue", nil) : NSLocalizedString(@"Sign In", nil))];
   [self updateProxyFieldVisibility];
   [self layoutAuthWindowForPhoneStep:phoneStep proxyEnabled:([authProxyEnabledBtn_ state] == NSOnState)];
   [authWindow_ makeFirstResponder:(phoneStep ? (NSResponder *)authPhoneField_ : (NSResponder *)authCodeField_)];
@@ -662,7 +662,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   authWindow_ = [[NSWindow alloc] initWithContentRect:frame styleMask:(NSTitledWindowMask | NSClosableWindowMask) backing:NSBackingStoreBuffered defer:NO];
   [authWindow_ setReleasedWhenClosed:NO];
   [authWindow_ setDelegate:self];
-  [authWindow_ setTitle:@"Log In to Sailplane"];
+  [authWindow_ setTitle:NSLocalizedString(@"Log In to Sailplane", nil)];
   NSView *cv = [authWindow_ contentView];
   CGFloat w = frame.size.width;
 
@@ -672,14 +672,14 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   if (icon) [authIconView_ setImage:icon];
   [cv addSubview:authIconView_];
 
-  authTitleLabel_ = AuthLabel(@"Sign in to Sailplane", NSMakeRect(92, frame.size.height - 50, w - 124, 24), NSLeftTextAlignment, [NSFont boldSystemFontOfSize:18]);
+  authTitleLabel_ = AuthLabel(NSLocalizedString(@"Sign in to Sailplane", nil), NSMakeRect(92, frame.size.height - 50, w - 124, 24), NSLeftTextAlignment, [NSFont boldSystemFontOfSize:18]);
   [cv addSubview:authTitleLabel_];
-  authSubtitleLabel_ = AuthLabel(@"Telegram account", NSMakeRect(94, frame.size.height - 72, w - 126, 18), NSLeftTextAlignment, [NSFont systemFontOfSize:12]);
+  authSubtitleLabel_ = AuthLabel(NSLocalizedString(@"Telegram account", nil), NSMakeRect(94, frame.size.height - 72, w - 126, 18), NSLeftTextAlignment, [NSFont systemFontOfSize:12]);
   [authSubtitleLabel_ setTextColor:[NSColor grayColor]];
   [cv addSubview:authSubtitleLabel_];
 
   CGFloat labelX = 42.0, labelW = 116.0, fieldX = 168.0, fieldW = w - fieldX - 42.0;
-  authCountryLabel_ = AuthLabel(@"Country", NSMakeRect(labelX, frame.size.height - 119, labelW, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authCountryLabel_ = AuthLabel(NSLocalizedString(@"Country", nil), NSMakeRect(labelX, frame.size.height - 119, labelW, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [cv addSubview:authCountryLabel_];
   authCountryPopup_ = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(fieldX, frame.size.height - 124, fieldW, 26) pullsDown:NO] autorelease];
   [authCountryPopup_ setFont:[NSFont systemFontOfSize:12]];
@@ -699,14 +699,14 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   [authCountryPopup_ selectItemWithTitle:@"United States (+1)"];
   [cv addSubview:authCountryPopup_];
 
-  authPhoneLabel_ = AuthLabel(@"Phone", NSMakeRect(labelX, frame.size.height - 157, labelW, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authPhoneLabel_ = AuthLabel(NSLocalizedString(@"Phone", nil), NSMakeRect(labelX, frame.size.height - 157, labelW, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [cv addSubview:authPhoneLabel_];
   authPhoneField_ = [[[NSTextField alloc] initWithFrame:NSMakeRect(fieldX, frame.size.height - 160, fieldW, 22)] autorelease];
   [authPhoneField_ setFont:[NSFont systemFontOfSize:12]];
   [[authPhoneField_ cell] setPlaceholderString:@"(602) 555-0123"];
   [cv addSubview:authPhoneField_];
 
-  authCodeLabel_ = AuthLabel(@"Code", NSMakeRect(labelX, frame.size.height - 157, labelW, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authCodeLabel_ = AuthLabel(NSLocalizedString(@"Code", nil), NSMakeRect(labelX, frame.size.height - 157, labelW, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [cv addSubview:authCodeLabel_];
   authCodeField_ = [[[NSSecureTextField alloc] initWithFrame:NSMakeRect(fieldX, frame.size.height - 160, fieldW, 22)] autorelease];
   [authCodeField_ setFont:[NSFont systemFontOfSize:12]];
@@ -718,19 +718,19 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   NSView *proxyView = [authProxyBox_ contentView];
   authProxyEnabledBtn_ = [[[NSButton alloc] initWithFrame:NSMakeRect(14, 86, 112, 22)] autorelease];
   [authProxyEnabledBtn_ setButtonType:NSSwitchButton];
-  [authProxyEnabledBtn_ setTitle:@"Use proxy"];
+  [authProxyEnabledBtn_ setTitle:NSLocalizedString(@"Use proxy", nil)];
   [authProxyEnabledBtn_ setFont:[NSFont systemFontOfSize:12]];
   [authProxyEnabledBtn_ setTarget:self]; [authProxyEnabledBtn_ setAction:@selector(proxySettingsChanged:)];
   [proxyView addSubview:authProxyEnabledBtn_];
 
   authProxyCheckBtn_ = [[[NSButton alloc] initWithFrame:NSMakeRect(132, 84, 138, 26)] autorelease];
-  [authProxyCheckBtn_ setTitle:@"Check Connection"];
+  [authProxyCheckBtn_ setTitle:NSLocalizedString(@"Check Connection", nil)];
   [authProxyCheckBtn_ setBezelStyle:NSRoundedBezelStyle];
   [authProxyCheckBtn_ setFont:[NSFont systemFontOfSize:12]];
   [authProxyCheckBtn_ setTarget:self]; [authProxyCheckBtn_ setAction:@selector(checkProxyConnection:)];
   [proxyView addSubview:authProxyCheckBtn_];
 
-  authProxyTypeLabel_ = AuthLabel(@"Type", NSMakeRect(284, 89, 42, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authProxyTypeLabel_ = AuthLabel(NSLocalizedString(@"Type", nil), NSMakeRect(284, 89, 42, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [proxyView addSubview:authProxyTypeLabel_];
   authProxyTypePopup_ = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(336, 84, 130, 26) pullsDown:NO] autorelease];
   [authProxyTypePopup_ setFont:[NSFont systemFontOfSize:12]];
@@ -740,14 +740,14 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   [authProxyTypePopup_ setTarget:self]; [authProxyTypePopup_ setAction:@selector(proxySettingsChanged:)];
   [proxyView addSubview:authProxyTypePopup_];
 
-  authProxyHostLabel_ = AuthLabel(@"Host", NSMakeRect(16, 54, 38, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authProxyHostLabel_ = AuthLabel(NSLocalizedString(@"Host", nil), NSMakeRect(16, 54, 38, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [proxyView addSubview:authProxyHostLabel_];
   authProxyHostField_ = [[[NSTextField alloc] initWithFrame:NSMakeRect(64, 51, 274, 22)] autorelease];
   [authProxyHostField_ setFont:[NSFont systemFontOfSize:12]];
   [authProxyHostField_ setDelegate:self];
   [[authProxyHostField_ cell] setPlaceholderString:@"proxy.example.com"];
   [proxyView addSubview:authProxyHostField_];
-  authProxyPortLabel_ = AuthLabel(@"Port", NSMakeRect(344, 54, 36, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authProxyPortLabel_ = AuthLabel(NSLocalizedString(@"Port", nil), NSMakeRect(344, 54, 36, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [proxyView addSubview:authProxyPortLabel_];
   authProxyPortField_ = [[[NSTextField alloc] initWithFrame:NSMakeRect(390, 51, 76, 22)] autorelease];
   [authProxyPortField_ setFont:[NSFont systemFontOfSize:12]];
@@ -755,19 +755,19 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   [[authProxyPortField_ cell] setPlaceholderString:@"1080"];
   [proxyView addSubview:authProxyPortField_];
 
-  authProxyUserLabel_ = AuthLabel(@"User", NSMakeRect(16, 20, 38, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authProxyUserLabel_ = AuthLabel(NSLocalizedString(@"User", nil), NSMakeRect(16, 20, 38, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [proxyView addSubview:authProxyUserLabel_];
   authProxyUserField_ = [[[NSTextField alloc] initWithFrame:NSMakeRect(64, 17, 160, 22)] autorelease];
   [authProxyUserField_ setFont:[NSFont systemFontOfSize:12]];
   [authProxyUserField_ setDelegate:self];
   [proxyView addSubview:authProxyUserField_];
-  authProxyPasswordLabel_ = AuthLabel(@"Password", NSMakeRect(230, 20, 70, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authProxyPasswordLabel_ = AuthLabel(NSLocalizedString(@"Password", nil), NSMakeRect(230, 20, 70, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [proxyView addSubview:authProxyPasswordLabel_];
   authProxyPasswordField_ = [[[NSSecureTextField alloc] initWithFrame:NSMakeRect(310, 17, 156, 22)] autorelease];
   [authProxyPasswordField_ setFont:[NSFont systemFontOfSize:12]];
   [authProxyPasswordField_ setDelegate:self];
   [proxyView addSubview:authProxyPasswordField_];
-  authProxySecretLabel_ = AuthLabel(@"Secret", NSMakeRect(16, 20, 38, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
+  authProxySecretLabel_ = AuthLabel(NSLocalizedString(@"Secret", nil), NSMakeRect(16, 20, 38, 17), NSRightTextAlignment, [NSFont systemFontOfSize:12]);
   [proxyView addSubview:authProxySecretLabel_];
   authProxySecretField_ = [[[NSSecureTextField alloc] initWithFrame:NSMakeRect(64, 17, 402, 22)] autorelease];
   [authProxySecretField_ setFont:[NSFont systemFontOfSize:12]];
@@ -776,7 +776,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
   [cv addSubview:authProxyBox_];
 
   authSubmitBtn_ = [[[NSButton alloc] initWithFrame:NSMakeRect(w - 138, 28, 96, 28)] autorelease];
-  [authSubmitBtn_ setTitle:@"Continue"];
+  [authSubmitBtn_ setTitle:NSLocalizedString(@"Continue", nil)];
   [authSubmitBtn_ setBezelStyle:NSRoundedBezelStyle];
   [authSubmitBtn_ setTarget:self]; [authSubmitBtn_ setAction:@selector(submitAuth:)];
   [cv addSubview:authSubmitBtn_];
@@ -821,17 +821,17 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
 
 - (IBAction)submitAuth:(id)sender {
   (void)sender;
-  if (authRequestInFlight_) { [self setAuthWindowStatus:@"Already in progress. Wait..."]; return; }
+  if (authRequestInFlight_) { [self setAuthWindowStatus:NSLocalizedString(@"Already in progress. Wait...", nil)]; return; }
   NSString *st = [bridge_ authorizationState];
   if ([st isEqualToString:@"authorizationStateWaitTdlibParameters"]) {
-    [self setAuthBusy:YES message:@"Initializing..."];
+    [self setAuthBusy:YES message:NSLocalizedString(@"Initializing...", nil)];
   } else if ([st isEqualToString:@"authorizationStateWaitEncryptionKey"]) {
-    [self setAuthBusy:YES message:@"Opening database..."];
+    [self setAuthBusy:YES message:NSLocalizedString(@"Opening database...", nil)];
   } else if ([st isEqualToString:@"authorizationStateWaitPhoneNumber"]) {
     NSString *phone = [self normalizedPhoneNumberInput];
     NSString *country = [self selectedPhoneCountryCode];
     if ([phone length] <= [country length]) {
-      [self setAuthWindowStatus:@"Enter your phone number."];
+      [self setAuthWindowStatus:NSLocalizedString(@"Enter your phone number.", nil)];
       [authWindow_ makeFirstResponder:authPhoneField_];
       return;
     }
@@ -854,12 +854,12 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     [[NSUserDefaults standardUserDefaults] setObject:phone forKey:@"SailplanePendingPhoneNumber"];
     [[NSUserDefaults standardUserDefaults] synchronize];
     [self setAuthBusy:YES message:([authProxyEnabledBtn_ state] == NSOnState
-      ? @"Adding and testing proxy..." : @"Preparing direct connection...")];
+      ? NSLocalizedString(@"Adding and testing proxy...", nil) : NSLocalizedString(@"Preparing direct connection...", nil))];
     return;
   } else if ([st isEqualToString:@"authorizationStateWaitCode"]) {
-    [self setAuthBusy:YES message:@"Checking authorization code..."];
+    [self setAuthBusy:YES message:NSLocalizedString(@"Checking authorization code...", nil)];
   } else if ([st isEqualToString:@"authorizationStateWaitPassword"]) {
-    [self setAuthBusy:YES message:@"Checking 2FA password..."];
+    [self setAuthBusy:YES message:NSLocalizedString(@"Checking 2FA password...", nil)];
   }
   NSString *input = [authCodeField_ stringValue];
   if ([st isEqualToString:@"authorizationStateWaitPhoneNumber"]) input = [self normalizedPhoneNumberInput];
@@ -890,14 +890,14 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     [self showAuthWindow];
     [self configureAuthWindowForState:@"authorizationStateWaitPhoneNumber"];
     [authPhoneField_ setStringValue:@""];
-    [self setAuthBusy:YES message:@"Starting a new sign-in..."];
+    [self setAuthBusy:YES message:NSLocalizedString(@"Starting a new sign-in...", nil)];
     [bridge_ discardInterruptedAuthorization];
     return;
   }
 
   if (resettingInterruptedAuthorization_ &&
       ![state isEqualToString:@"authorizationStateClosed"]) {
-    [self setAuthBusy:YES message:@"Starting a new sign-in..."];
+    [self setAuthBusy:YES message:NSLocalizedString(@"Starting a new sign-in...", nil)];
     return;
   }
 
@@ -908,7 +908,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
 
   BOOL loggingOut = [state isEqualToString:@"authorizationStateLoggingOut"] ||
                     [state isEqualToString:@"authorizationStateClosing"];
-  [self setAuthBusy:loggingOut message:(loggingOut ? @"Logging out..." : nil)];
+  [self setAuthBusy:loggingOut message:(loggingOut ? NSLocalizedString(@"Logging out...", nil) : nil)];
 
   if ([state isEqualToString:@"authorizationStateWaitTdlibParameters"]) {
     [self showAuthWindow];
@@ -919,7 +919,7 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     }
   } else if ([state isEqualToString:@"authorizationStateWaitEncryptionKey"]) {
     [self showAuthWindow];
-    [self setStatusText:@"Opening local database..."];
+    [self setStatusText:NSLocalizedString(@"Opening local database...", nil)];
     [bridge_ submitAuthInput:@""];
   } else if ([state isEqualToString:@"authorizationStateWaitPhoneNumber"]) {
     [self showAuthWindow];
@@ -931,17 +931,17 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     if ([pendingPhone length] && authPhoneField_ && ![[authPhoneField_ stringValue] length]) {
       [authPhoneField_ setStringValue:pendingPhone];
     }
-    [self setAuthWindowStatus:@"Select your country code and enter your phone number."];
+    [self setAuthWindowStatus:NSLocalizedString(@"Select your country code and enter your phone number.", nil)];
   } else if ([state isEqualToString:@"authorizationStateWaitCode"]) {
     [self showAuthWindow];
     [self configureAuthWindowForState:state];
     [authCodeField_ setStringValue:@""];
-    [self setAuthWindowStatus:@"MFA code sent to the Telegram app on your device."];
+    [self setAuthWindowStatus:NSLocalizedString(@"MFA code sent to the Telegram app on your device.", nil)];
   } else if ([state isEqualToString:@"authorizationStateWaitPassword"]) {
     [self showAuthWindow];
     [self configureAuthWindowForState:state];
     [authCodeField_ setStringValue:@""];
-    [self setAuthWindowStatus:@"Enter your Telegram two-step verification password."];
+    [self setAuthWindowStatus:NSLocalizedString(@"Enter your Telegram two-step verification password.", nil)];
   } else if ([state isEqualToString:@"authorizationStateReady"]) {
     logoutInProgress_ = NO;
     [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"SailplanePendingPhoneNumber"];
@@ -953,9 +953,9 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     json p = {{"@type", "getMe"}};
     [bridge_ sendJSON:p];
     [bridge_ loadChats];
-    [self setStatusText:@"Authorized. Loading chats..."];
+    [self setStatusText:NSLocalizedString(@"Authorized. Loading chats...", nil)];
   } else if (loggingOut) {
-    [self setAuthWindowStatus:@"Logging out..."];
+    [self setAuthWindowStatus:NSLocalizedString(@"Logging out...", nil)];
   } else if ([state isEqualToString:@"authorizationStateClosed"]) {
     BOOL discardedInterruptedLogin = resettingInterruptedAuthorization_;
     resettingInterruptedAuthorization_ = NO;
@@ -965,8 +965,8 @@ static NSTextField *AuthLabel(NSString *title, NSRect frame, NSTextAlignment ali
     [self configureAuthWindowForState:@"authorizationStateWaitPhoneNumber"];
     [authPhoneField_ setStringValue:@""];
     [self setAuthWindowStatus:(discardedInterruptedLogin
-      ? @"Enter your phone number to start a new sign-in."
-      : @"Logged out. Preparing a new login session...")];
+      ? NSLocalizedString(@"Enter your phone number to start a new sign-in.", nil)
+      : NSLocalizedString(@"Logged out. Preparing a new login session...", nil))];
     [bridge_ restartClientForLogin];
   } else {
     [self setStatusText:state];

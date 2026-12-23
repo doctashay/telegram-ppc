@@ -45,7 +45,7 @@
       title = StringOrEmpty([selectedChat objectForKey:@"title"]);
       if ([title length]) return title;
     }
-    return cid ? [NSString stringWithFormat:@"Chat %lld", cid] : @"Chat";
+    return cid ? [NSString stringWithFormat:@"Chat %lld", cid] : NSLocalizedString(@"Chat", nil);
   }
   return @"Unknown";
 }
@@ -277,7 +277,7 @@
     NSString *msg = obj.contains("message") ? NSStringFromStdString(obj["message"].get<std::string>()) : @"Unknown";
     [self setAuthBusy:NO message:nil];
     if (code == 406 && [msg isEqualToString:@"UPDATE_APP_TO_LOGIN"]) {
-      [self setAuthWindowStatus:@"Telegram requires a newer version of Sailplane. Check for updates."];
+      [self setAuthWindowStatus:NSLocalizedString(@"Telegram requires a newer version of Sailplane. Check for updates.", nil)];
     } else {
       [self setStatusText:[NSString stringWithFormat:@"TDLib error %d: %@", code, msg]];
     }
@@ -285,8 +285,8 @@
   }
   if ([type isEqualToString:@"ok"]) {
     NSString *st = [bridge_ authorizationState];
-    if ([st isEqualToString:@"authorizationStateWaitCode"]) [self setAuthWindowStatus:@"MFA code sent to the Telegram app on your device."];
-    else if ([st isEqualToString:@"authorizationStateWaitPassword"]) [self setAuthWindowStatus:@"Enter your Telegram two-step verification password."];
+    if ([st isEqualToString:@"authorizationStateWaitCode"]) [self setAuthWindowStatus:NSLocalizedString(@"MFA code sent to the Telegram app on your device.", nil)];
+    else if ([st isEqualToString:@"authorizationStateWaitPassword"]) [self setAuthWindowStatus:NSLocalizedString(@"Enter your Telegram two-step verification password.", nil)];
     return YES;
   }
   if ([type isEqualToString:@"updateConnectionState"]) {

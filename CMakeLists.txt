@@ -280,6 +280,12 @@ set_source_files_properties(${TELEGRAM_PPC_RESOURCES}
   PROPERTIES MACOSX_PACKAGE_LOCATION Resources
 )
 
+foreach(lang en ro)
+  set(strings "Resources/${lang}.lproj/Localizable.strings")
+  target_sources(Sailplane PRIVATE "${strings}")
+  set_source_files_properties("${strings}" PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/${lang}.lproj")
+endforeach()
+
 set_target_properties(Sailplane PROPERTIES
   OUTPUT_NAME Sailplane
   MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist"

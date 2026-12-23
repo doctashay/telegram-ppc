@@ -19,6 +19,13 @@ while IFS= read -r binary; do
       fi
       slice=ppc7400
     fi
+    if [[ "$arch" == ppc && "$binary" == */MacOS/Sailplane* ]]; then
+      symbols=$("$TELEGRAM_PPC_NM" -arch "$slice" -g "$binary")
+      if grep -E ' T _(floorf|ceilf|sqrtf)$' <<< "$symbols"; then
+        echo "PPC executable contains static float math stubs: $binary" >&2
+        failed=1
+      fi
+    fi
     imports=$("$TELEGRAM_PPC_NM" -arch "$slice" -u "$binary")
     # Match literal Mach-O symbol suffixes.
     # shellcheck disable=SC2016

@@ -395,8 +395,18 @@ if(TELEGRAM_PPC_STATIC_CXX_RUNTIME_ROOT)
   if(NOT EXISTS "${TELEGRAM_PPC_STATIC_CXX_RUNTIME_ROOT}/lib/libstdc++.a")
     message(FATAL_ERROR "Static C++ runtime is missing lib/libstdc++.a")
   endif()
-  target_link_directories(Sailplane PRIVATE "${TELEGRAM_PPC_STATIC_CXX_RUNTIME_ROOT}/lib")
-  target_link_options(Sailplane PRIVATE "-B${TELEGRAM_PPC_STATIC_CXX_RUNTIME_ROOT}/lib/" -static-libstdc++ -static-libgcc)
+  set(runtime_dir "${TELEGRAM_PPC_STATIC_CXX_RUNTIME_ROOT}/lib")
+  if(CMAKE_OSX_ARCHITECTURES STREQUAL "ppc")
+    # GCC's float stubs recurse on PPC. Use Tiger's libSystem math functions.
+    set(runtime_copy "${CMAKE_CURRENT_BINARY_DIR}/runtime/libstdc++.a")
+    configure_file("${runtime_dir}/libstdc++.a" "${runtime_copy}" COPYONLY)
+    execute_process(COMMAND "${CMAKE_AR}" -d "${runtime_copy}" math_stubs_float.o
+                    COMMAND_ERROR_IS_FATAL ANY)
+    execute_process(COMMAND "${CMAKE_RANLIB}" "${runtime_copy}" COMMAND_ERROR_IS_FATAL ANY)
+    set(runtime_dir "${CMAKE_CURRENT_BINARY_DIR}/runtime")
+  endif()
+  target_link_directories(Sailplane PRIVATE "${runtime_dir}")
+  target_link_options(Sailplane PRIVATE "-B${runtime_dir}/" -static-libstdc++ -static-libgcc)
 endif()
 
 add_custom_command(TARGET Sailplane POST_BUILD

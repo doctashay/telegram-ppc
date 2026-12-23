@@ -678,3 +678,16 @@
 +#endif
 +
 +}  // namespace td
+--- td/telegram/net/Session.cpp
++++ td/telegram/net/Session.cpp
+@@ -32,3 +32,3 @@
+ #include "td/utils/algorithm.h"
+-#include "td/utils/as.h"
++#include "td/utils/tl_storers.h"
+ #include "td/utils/format.h"
+@@ -709,3 +709,4 @@
+     BufferSlice packet(4);
+-    as<int32>(packet.as_mutable_slice().begin()) = telegram_api::updatesTooLong::ID;
++    TlStorerUnsafe storer(packet.as_mutable_slice().ubegin());
++    storer.store_int(telegram_api::updatesTooLong::ID);
+     last_activity_timestamp_ = Time::now();

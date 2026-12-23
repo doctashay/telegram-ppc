@@ -13,7 +13,7 @@ mkdir -p "$tiger_root"
 tiger_root=$(cd "$tiger_root" && pwd)
 upper=$(printf '%s' "$arch" | tr '[:lower:]' '[:upper:]')
 prefix="TELEGRAM_PPC_$upper"
-signature=$(cat "$repo_root/scripts/ci/build-release-tdlib.sh" "$repo_root/scripts/ci/bootstrap-tiger.sh" \
+signature=$(cat "$repo_root/tests/tdlib-refresh.cpp" "$repo_root/scripts/ci/build-release-tdlib.sh" "$repo_root/scripts/ci/bootstrap-tiger.sh" \
   "$repo_root/scripts/ci/fetch-tiger-sources.py" "$repo_root/scripts/ci/patches/"*.diff \
   "$repo_root/scripts/build-ffmpeg-static.sh" | sha256sum | cut -d' ' -f1)
 if [ -f "$tiger_root/build-id" ] && [ "$(cat "$tiger_root/build-id")" != "$signature" ]; then

@@ -54,6 +54,12 @@ if [ ! -f "$td_source/.generated" ]; then
   } > "$root/build/td-native.log" 2>&1
   touch "$td_source/.generated"
 fi
+if [ "$arch" = ppc ]; then
+  grep -Fq 'storer.store_int(telegram_api::updatesTooLong::ID)' "$td_source/td/telegram/net/Session.cpp"
+  /usr/bin/g++ -std=c++17 -D__BIG_ENDIAN__ -I"$td_source/tdutils" -I"$root/build/td-native/tdutils" \
+    "$repo_root/tests/tdlib-refresh.cpp" -o "$root/build/test-refresh"
+  "$root/build/test-refresh"
+fi
 echo "Building $arch TDLib"
 
 cmake -S "$td_source" -B "$root/build/td" -DCMAKE_SYSTEM_NAME=Darwin \

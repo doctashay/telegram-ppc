@@ -63,6 +63,10 @@ if [ "$arch" = ppc ]; then
     "$repo_root/tests/tdlib-refresh.cpp" -o "$root/build/test-refresh"
   "$root/build/test-refresh"
 fi
+# SQLCipher includes os/log.h even when its general logging is disabled.
+if [ "$arch" != arm64 ]; then
+  CFLAGS="$CFLAGS -DSQLCIPHER_OMIT_LOG_DEVICE"
+fi
 echo "Building $arch TDLib"
 
 cmake -S "$td_source" -B "$root/build/td" -DCMAKE_SYSTEM_NAME=Darwin \

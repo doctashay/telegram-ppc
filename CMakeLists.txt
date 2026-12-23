@@ -341,7 +341,7 @@ if(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "generic")
     -mno-powerpc64
     -force_cpusubtype_ALL
     -mcpu=powerpc
-    -mtune=powerpc
+    -mtune=750
     -mno-altivec
     -mabi=no-altivec
   )
@@ -350,9 +350,9 @@ if(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "generic")
     -Wl,-force_cpusubtype_ALL
   )
 elseif(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "g4")
-  target_compile_options(Sailplane PRIVATE -mno-powerpc64 -mcpu=7400 -mtune=7400)
+  target_compile_options(Sailplane PRIVATE -mcpu=7400 -mno-powerpc64 -force_cpusubtype_ALL -mtune=7400)
 elseif(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "g5")
-  target_compile_options(Sailplane PRIVATE -mno-powerpc64 -mcpu=970 -mtune=970)
+  target_compile_options(Sailplane PRIVATE -mcpu=970 -mno-powerpc64 -force_cpusubtype_ALL -mtune=970)
 elseif(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "intel")
   # Intel slices do not use PowerPC-specific compiler flags.
 elseif(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "native")

@@ -25,6 +25,12 @@ done
 
 "$TELEGRAM_PPC_LIPO" "$binary" -verify_arch ppc i386 x86_64 arm64
 
+for cpu in g4 g5; do
+  variant="$app/Contents/MacOS/Sailplane-$cpu"
+  test -x "$variant"
+  "$TELEGRAM_PPC_LIPO" "$variant" -verify_arch ppc
+done
+
 verify_ppc_tdlib_patch() {
   local tdlib="$frameworks/libtdjson.dylib"
   local tmpdir slice
@@ -53,7 +59,7 @@ verify_ppc_tdlib_patch() {
 
 bad_loads="$(
   {
-    printf '%s\n' "$binary"
+    printf '%s\n' "$binary" "$binary-g4" "$binary-g5"
     find "$frameworks" -maxdepth 1 -type f -name "*.dylib"
   } | while read -r target; do
     "$TELEGRAM_PPC_OTOOL" -L "$target" 2>/dev/null | awk '/^[[:space:]]/ {print $1}' | grep -E "$TELEGRAM_PPC_FORBIDDEN_LOAD_PATH_PATTERN" || true
@@ -68,7 +74,7 @@ fi
 
 bad_bundled_loads="$(
   {
-    printf '%s\n' "$binary"
+    printf '%s\n' "$binary" "$binary-g4" "$binary-g5"
     find "$frameworks" -maxdepth 1 -type f -name "*.dylib"
   } | while read -r target; do
     "$TELEGRAM_PPC_OTOOL" -L "$target" 2>/dev/null | awk '/^[[:space:]]/ {print $1}' | while read -r load; do

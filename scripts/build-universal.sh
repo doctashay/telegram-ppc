@@ -269,6 +269,10 @@ assemble_universal() {
   rm -rf "$app"
   mkdir -p "$dist"
   cp -a "$arm64_app" "$app"
+  local cpu
+  for cpu in g4 g5; do
+    cp "$ppc_app/Contents/MacOS/Sailplane-$cpu" "$app/Contents/MacOS/"
+  done
 
   python3 - "$app/Contents/Info.plist" <<'PY'
 import plistlib
@@ -353,20 +357,28 @@ if [ "$skip_build" -eq 0 ]; then
     require_file TELEGRAM_PPC_ARM64_OPENSSL_ROOT
     require_file TELEGRAM_PPC_ARM64_ZLIB_ROOT
   fi
-fi
 
-mkdir -p "$TELEGRAM_PPC_BUILD_ROOT"
-if [ "$target_arch" = all ] || [ "$target_arch" = ppc ]; then
-  build_slice ppc ppc "$TELEGRAM_PPC_PPC_CXX" "$TELEGRAM_PPC_SDK_ROOT" generic 10.4 "$TELEGRAM_PPC_PPC_FFMPEG_ROOT" "$TELEGRAM_PPC_PPC_TDLIB_LIBRARY" TELEGRAM_PPC_PPC
-fi
-if [ "$target_arch" = all ] || [ "$target_arch" = i386 ]; then
-  build_slice i386 i386 "$TELEGRAM_PPC_I386_CXX" "$TELEGRAM_PPC_SDK_ROOT" intel 10.4 "$TELEGRAM_PPC_I386_FFMPEG_ROOT" "$TELEGRAM_PPC_I386_TDLIB_LIBRARY" TELEGRAM_PPC_I386
-fi
-if [ "$target_arch" = all ] || [ "$target_arch" = x86_64 ]; then
-  build_slice x86_64 x86_64 "$TELEGRAM_PPC_X86_64_CXX" "$TELEGRAM_PPC_SDK_ROOT" intel 10.5 "$TELEGRAM_PPC_X86_64_FFMPEG_ROOT" "$TELEGRAM_PPC_X86_64_TDLIB_LIBRARY" TELEGRAM_PPC_X86_64
-fi
-if [ "$target_arch" = all ] || [ "$target_arch" = arm64 ]; then
-  build_slice arm64 arm64 "$TELEGRAM_PPC_ARM64_CXX" "$TELEGRAM_PPC_ARM64_SDK_ROOT" native 11.0 "$TELEGRAM_PPC_ARM64_FFMPEG_ROOT" "$TELEGRAM_PPC_ARM64_TDLIB_LIBRARY" TELEGRAM_PPC_ARM64
+  mkdir -p "$TELEGRAM_PPC_BUILD_ROOT"
+  if [ "$target_arch" = all ] || [ "$target_arch" = ppc ]; then
+    echo "Building PowerPC baseline (G3)"
+    build_slice ppc ppc "$TELEGRAM_PPC_PPC_CXX" "$TELEGRAM_PPC_SDK_ROOT" generic 10.4 "$TELEGRAM_PPC_PPC_FFMPEG_ROOT" "$TELEGRAM_PPC_PPC_TDLIB_LIBRARY" TELEGRAM_PPC_PPC
+    for cpu in g4 g5; do
+      echo "Building PowerPC $cpu"
+      build_slice "ppc-$cpu" ppc "$TELEGRAM_PPC_PPC_CXX" "$TELEGRAM_PPC_SDK_ROOT" "$cpu" 10.4 "$TELEGRAM_PPC_PPC_FFMPEG_ROOT" "$TELEGRAM_PPC_PPC_TDLIB_LIBRARY" TELEGRAM_PPC_PPC
+      cp "$TELEGRAM_PPC_BUILD_ROOT/build-ppc-$cpu/Sailplane.app/Contents/MacOS/Sailplane" \
+        "$TELEGRAM_PPC_BUILD_ROOT/build-ppc/Sailplane.app/Contents/MacOS/Sailplane-$cpu"
+    done
+  fi
+  if [ "$target_arch" = all ] || [ "$target_arch" = i386 ]; then
+    build_slice i386 i386 "$TELEGRAM_PPC_I386_CXX" "$TELEGRAM_PPC_SDK_ROOT" intel 10.4 "$TELEGRAM_PPC_I386_FFMPEG_ROOT" "$TELEGRAM_PPC_I386_TDLIB_LIBRARY" TELEGRAM_PPC_I386
+  fi
+  if [ "$target_arch" = all ] || [ "$target_arch" = x86_64 ]; then
+    build_slice x86_64 x86_64 "$TELEGRAM_PPC_X86_64_CXX" "$TELEGRAM_PPC_SDK_ROOT" intel 10.5 "$TELEGRAM_PPC_X86_64_FFMPEG_ROOT" "$TELEGRAM_PPC_X86_64_TDLIB_LIBRARY" TELEGRAM_PPC_X86_64
+  fi
+  if [ "$target_arch" = all ] || [ "$target_arch" = arm64 ]; then
+    build_slice arm64 arm64 "$TELEGRAM_PPC_ARM64_CXX" "$TELEGRAM_PPC_ARM64_SDK_ROOT" native 11.0 "$TELEGRAM_PPC_ARM64_FFMPEG_ROOT" "$TELEGRAM_PPC_ARM64_TDLIB_LIBRARY" TELEGRAM_PPC_ARM64
+  fi
+
 fi
 
 if [ "$skip_assemble" -eq 0 ]; then

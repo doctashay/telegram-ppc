@@ -92,7 +92,7 @@ jobs:
           if [[ "$GITHUB_REF" != refs/tags/v* && "$RELEASE_TAG_INPUT" == v* ]]; then
             version="${RELEASE_TAG_INPUT#v}"
           elif [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-            version="0.2.1"
+            version="0.2.6"
           fi
           {
             echo "TELEGRAM_PPC_VERSION=$version"
@@ -196,7 +196,7 @@ jobs:
           if [[ "$GITHUB_REF" != refs/tags/v* && "$RELEASE_TAG_INPUT" == v* ]]; then
             version="${RELEASE_TAG_INPUT#v}"
           elif [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-            version="0.2.1"
+            version="0.2.6"
           fi
           {
             echo "TELEGRAM_PPC_VERSION=$version"

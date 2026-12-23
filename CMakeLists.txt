@@ -19,7 +19,7 @@ set(TELEGRAM_PPC_OPENSSL_ROOT "" CACHE PATH "Optional OpenSSL prefix used for st
 set(TELEGRAM_PPC_ZLIB_ROOT "" CACHE PATH "Optional zlib prefix used for static libcurl dependencies")
 set(TELEGRAM_PPC_CA_BUNDLE "" CACHE FILEPATH "CA certificate bundle copied to Contents/Resources/cacert.pem")
 set(TELEGRAM_PPC_INSTALL_NAME_TOOL "" CACHE FILEPATH "Optional install_name_tool path for bundle load-command fixups")
-set(TELEGRAM_PPC_VERSION "0.2.1" CACHE STRING "CFBundleShortVersionString value")
+set(TELEGRAM_PPC_VERSION "0.2.6" CACHE STRING "CFBundleShortVersionString value")
 set(TELEGRAM_PPC_BUILD_NUMBER "0" CACHE STRING "CFBundleVersion value")
 set(TELEGRAM_PPC_STATIC_CXX_RUNTIME_ROOT "" CACHE PATH "Optional Tiger-compatible static C++ runtime prefix")
 

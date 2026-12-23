@@ -157,7 +157,9 @@ Create `TelegramCredentials.h` from the example:
   cmake --build build-tiger
   ```
 
-  Release builds are handled by the CI pipeline and a separate Darwin cross-compile Docker image. That path builds the architecture slices individually, then assembles a universal app. If you have any suggestions for improving this workflow, feel free to open an isuse. 
+  CI builds TDLib 1.8.72 from the same pinned source for all four architectures. Before packaging, the macOS runner loads the bundled library, opens a temporary test database and checks that a SOCKS5 proxy can be added before login. This test does not request a login code.
+
+  The PowerPC app starts with a G3-compatible executable. On a G4 or G5 it launches the matching executable in Contents/MacOS. All three share the same frameworks. Keep the two optimized executables with the main binary when copying a build.
 
   For Tiger, CI rebuilds the PPC and i386 dependencies with `scripts/ci/bootstrap-tiger.sh` instead of using the image's Leopard libraries. Source archives are checksum-pinned; the build includes a static C++ runtime and patched TDLib. CI caches the resulting dependencies, checks their system imports against the Tiger SDK, and rejects Leopard-only symbol suffixes. A cold build takes longer than a cached build.
 

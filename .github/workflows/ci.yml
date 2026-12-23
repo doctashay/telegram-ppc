@@ -162,7 +162,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/work" \
             -e TELEGRAM_PPC_JOBS \
             -e TELEGRAM_PPC_FFMPEG_LINKAGE \
-            -e TELEGRAM_PPC_VERSION=0.2.1 \
+            -e TELEGRAM_PPC_VERSION=0.2.6 \
             -e TELEGRAM_PPC_BUILD_NUMBER="${{ github.run_number }}" \
             "$TELEGRAM_PPC_TOOLCHAIN_IMAGE" \
             bash -lc '
@@ -286,7 +286,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/work" \
             -e TELEGRAM_PPC_JOBS \
             -e TELEGRAM_PPC_FFMPEG_LINKAGE \
-            -e TELEGRAM_PPC_VERSION=0.2.1 \
+            -e TELEGRAM_PPC_VERSION=0.2.6 \
             -e TELEGRAM_PPC_BUILD_NUMBER="${{ github.run_number }}" \
             "$TELEGRAM_PPC_TOOLCHAIN_IMAGE" \
             bash -lc '
@@ -345,7 +345,7 @@ jobs:
       - name: Create and verify universal DMG
         run: |
           set -euo pipefail
-          dmg_name="Sailplane-0.2.1-ci.${{ github.run_number }}-universal.dmg"
+          dmg_name="Sailplane-0.2.6-ci.${{ github.run_number }}-universal.dmg"
 
           rm -rf dmg-work dmg-root dmg-mount artifacts
           mkdir -p dmg-work dmg-root dmg-mount artifacts

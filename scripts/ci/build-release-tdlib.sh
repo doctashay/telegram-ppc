@@ -6,7 +6,7 @@ root=$2
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
 jobs=${TELEGRAM_PPC_JOBS:-2}
 upper=${arch^^}
-atomics=()
+toolchain=()
 case "$arch" in
   ppc|i386)
     sdk=$DARWIN_LEGACY_SDK_ROOT
@@ -14,10 +14,13 @@ case "$arch" in
     zlib=$root/deps/zlib
     openssl=$root/deps/openssl
     link_flags="$LDFLAGS -B$root/deps/runtime/lib/ -static-libstdc++ -static-libgcc"
-    atomics=(-DATOMICS_FOUND=TRUE -DATOMICS_LIBRARIES="$DARWIN_LEGACY_CROSS_DEPS_ROOT/libatomic-$arch/lib/libatomic.a")
+    toolchain=(-DATOMICS_FOUND=TRUE -DATOMICS_LIBRARIES="$DARWIN_LEGACY_CROSS_DEPS_ROOT/libatomic-$arch/lib/libatomic.a")
     ;;
   x86_64|arm64)
     mkdir -p "$root/build"
+    llvm_ar=$(command -v llvm-ar-18 || command -v llvm-ar)
+    llvm_ranlib=$(command -v llvm-ranlib-18 || command -v llvm-ranlib)
+    toolchain=(-DCMAKE_AR="$llvm_ar" -DCMAKE_RANLIB="$llvm_ranlib")
     python3 "$repo_root/scripts/ci/fetch-tiger-sources.py" "$root" --td-only
     sdk=$TELEGRAM_PPC_SDK_ROOT
     deployment=10.5
@@ -72,8 +75,11 @@ cmake -S "$td_source" -B "$root/build/td" -DCMAKE_SYSTEM_NAME=Darwin \
   -DOPENSSL_SSL_LIBRARY="$openssl/lib/libssl.a" \
   -DOPENSSL_CRYPTO_LIBRARY="$openssl/lib/libcrypto.a" \
   -DOPENSSL_INCLUDE_DIR="$openssl/include" -DOPENSSL_USE_STATIC_LIBS=TRUE \
-  "${atomics[@]}" \
+  "${toolchain[@]}" \
   -DTD_ENABLE_LTO=OFF -DTD_ENABLE_JNI=OFF -DTD_ENABLE_DOTNET=OFF > "$root/build/td-configure.log" 2>&1
-cmake --build "$root/build/td" --target tdjson -- -j"$jobs" > "$root/build/td.log" 2>&1
+if ! cmake --build "$root/build/td" --target tdjson -- -j"$jobs" > "$root/build/td.log" 2>&1; then
+  grep -E -C 4 -m 10 'error:|Error [1-9]|undefined symbols|ranlib:|No such file' "$root/build/td.log" >&2 || true
+  exit 1
+fi
 mkdir -p "$root/deps/tdlib/lib"
 cp -L "$root/build/td/libtdjson.dylib" "$root/deps/tdlib/lib/libtdjson.dylib"

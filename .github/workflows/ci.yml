@@ -134,6 +134,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Cache 64-bit TDLib
+        if: matrix.arch == 'arm64' || matrix.arch == 'x86_64'
+        uses: actions/cache@v4
+        with:
+          path: build/td-${{ matrix.arch }}/deps/tdlib/lib/libtdjson.dylib
+          key: tdlib-static-curl-20260622-${{ matrix.arch }}-${{ hashFiles('scripts/ci/build-release-tdlib.sh', 'scripts/ci/fetch-tiger-sources.py', 'scripts/ci/patches/*.diff') }}
+
       - name: Cache Tiger dependencies
         if: matrix.arch == 'ppc' || matrix.arch == 'i386'
         uses: actions/cache@v4
@@ -183,12 +190,14 @@ jobs:
               else
                 arch="${{ matrix.arch }}"
                 root="/work/build/td-$arch"
-                apt-get update
-                apt-get install -y --no-install-recommends patch gperf
-                bash scripts/ci/build-release-tdlib.sh "$arch" "$root" || {
-                  tail -n 60 "$root/build/"*.log
-                  exit 1
-                }
+                if [ ! -s "$root/deps/tdlib/lib/libtdjson.dylib" ]; then
+                  apt-get update
+                  apt-get install -y --no-install-recommends patch gperf
+                  bash scripts/ci/build-release-tdlib.sh "$arch" "$root" || {
+                    tail -n 60 "$root/build/"*.log
+                    exit 1
+                  }
+                fi
                 export "TELEGRAM_PPC_${arch^^}_TDLIB_LIBRARY=$root/deps/tdlib/lib/libtdjson.dylib"
               fi
               scripts/ci/write-build-config.sh local-build-config.ci.sh

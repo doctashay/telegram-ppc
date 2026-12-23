@@ -342,6 +342,11 @@ endif()
 
 message(STATUS "Sailplane CPU target: ${TELEGRAM_PPC_RESOLVED_CPU_TARGET}")
 
+if(CMAKE_OSX_ARCHITECTURES STREQUAL "ppc" AND CMAKE_OBJCXX_COMPILER_ID STREQUAL "GNU")
+  # objc_msgSendSuper needs its caller's stack-resident objc_super until dispatch.
+  target_compile_options(Sailplane PRIVATE -fno-optimize-sibling-calls)
+endif()
+
 if(TELEGRAM_PPC_RESOLVED_CPU_TARGET STREQUAL "generic")
   target_compile_definitions(Sailplane PRIVATE SAILPLANE_SELECT_CPU=1)
   target_compile_options(Sailplane PRIVATE

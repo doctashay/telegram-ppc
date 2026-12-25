@@ -12,12 +12,17 @@ binary="$app/Contents/MacOS/Sailplane"
 frameworks="$app/Contents/Frameworks"
 plist="$app/Contents/Info.plist"
 
-for path in "$binary" "$frameworks/libtdjson.dylib" "$plist" "$app/Contents/Resources/"{en,ro}.lproj/Localizable.strings; do
+for path in "$binary" "$frameworks/libtdjson.dylib" "$plist" "$app/Contents/Resources/en.lproj/Localizable.strings"; do
   if [ ! -e "$path" ]; then
     echo "release app is missing $path" >&2
     exit 1
   fi
 done
+
+if [ -d "$app/Contents/Resources/ro.lproj" ]; then
+  echo "release app contains the unreviewed Romanian localization" >&2
+  exit 1
+fi
 
 : "${TELEGRAM_PPC_LIPO:=lipo}"
 : "${TELEGRAM_PPC_OTOOL:=otool}"

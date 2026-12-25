@@ -280,7 +280,7 @@ set_source_files_properties(${TELEGRAM_PPC_RESOURCES}
   PROPERTIES MACOSX_PACKAGE_LOCATION Resources
 )
 
-foreach(lang en ro)
+foreach(lang en)
   set(strings "Resources/${lang}.lproj/Localizable.strings")
   target_sources(Sailplane PRIVATE "${strings}")
   set_source_files_properties("${strings}" PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/${lang}.lproj")

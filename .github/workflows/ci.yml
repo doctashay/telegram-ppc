@@ -369,7 +369,11 @@ jobs:
             -ov \
             -format UDZO \
             "artifacts/$dmg_name"
-          shasum -a 256 "artifacts/$dmg_name" > "artifacts/$dmg_name.sha256"
+          (
+            cd artifacts
+            shasum -a 256 "$dmg_name" > "$dmg_name.sha256"
+            shasum -a 256 -c "$dmg_name.sha256"
+          )
 
           hdiutil attach -nobrowse -mountpoint dmg-mount "artifacts/$dmg_name"
           test -d dmg-mount/Sailplane.app

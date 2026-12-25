@@ -355,7 +355,11 @@ jobs:
               -ov \
               -format UDZO \
               "dist/$dmg_name"
-            shasum -a 256 "dist/$dmg_name" > "dist/$dmg_name.sha256"
+            (
+              cd dist
+              shasum -a 256 "$dmg_name" > "$dmg_name.sha256"
+              shasum -a 256 -c "$dmg_name.sha256"
+            )
 
             mkdir -p dmg-mount
             hdiutil attach -nobrowse -mountpoint dmg-mount "dist/$dmg_name"

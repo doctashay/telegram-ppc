@@ -328,7 +328,7 @@ jobs:
 
   universal-dmg:
     name: Universal DMG
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     needs:
       - universal-assemble
 
@@ -341,13 +341,17 @@ jobs:
           name: ci-universal-app-staging
           path: universal-staging
 
+      - name: Fetch pinned JSON header
+        env:
+          TELEGRAM_PPC_CI_ROOT: ${{ runner.temp }}/sailplane
+        run: bash scripts/ci/bootstrap-common-deps.sh
+
       - name: Test bundled TDLib before packaging
         run: |
-          brew install nlohmann-json
           mkdir -p startup-test
           tar -xzf universal-staging/Sailplane-universal-app.tgz -C startup-test
           contents=startup-test/Sailplane.app/Contents
-          c++ -std=c++17 -I. -I"$(brew --prefix nlohmann-json)/include" \
+          c++ -std=c++17 -I. -I"$TELEGRAM_PPC_DEPENDENCY_ROOTS/include" \
             tests/tdlib-startup.cpp -o "$contents/MacOS/check"
           "$contents/MacOS/check" "$contents/Frameworks/libtdjson.dylib" --modern
 

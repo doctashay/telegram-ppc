@@ -324,7 +324,7 @@ jobs:
           name: ci-universal-app-staging
           path: universal-staging/Sailplane-universal-app.tgz
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   universal-dmg:
     name: Universal DMG

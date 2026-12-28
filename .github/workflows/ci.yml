@@ -136,14 +136,14 @@ jobs:
 
       - name: Cache 64-bit TDLib
         if: matrix.arch == 'arm64' || matrix.arch == 'x86_64'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/td-${{ matrix.arch }}/deps/tdlib/lib/libtdjson.dylib
           key: tdlib-static-curl-20260622-${{ matrix.arch }}-${{ hashFiles('scripts/ci/build-release-tdlib.sh', 'scripts/ci/fetch-tiger-sources.py', 'scripts/ci/patches/*.diff') }}
 
       - name: Cache Tiger dependencies
         if: matrix.arch == 'ppc' || matrix.arch == 'i386'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             build/tiger-${{ matrix.arch }}/deps
